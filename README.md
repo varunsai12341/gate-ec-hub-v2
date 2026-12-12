@@ -4,7 +4,7 @@ A redesigned, separate version of [GATE EC Hub](https://dinesh28465.github.io/Sk
 with user accounts. Students sign up, log in, tick off topics across all ten GATE EC subjects, open the resources
 the TAs picked for each topic, and plan their weeks up to the exam.
 
-**Live site:** https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/ (replace with your own address after publishing)
+**Live site:** https://varunsai12341.github.io/gate-ec-hub-v2/
 
 ## What's on the site
 
