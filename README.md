@@ -37,6 +37,8 @@ Accounts use [Firebase](https://firebase.google.com/) (project `gate-ec-hub-332e
   nobody can use it to test which emails are registered.
 - On the Account page people can change their password or permanently delete their account (which frees the email and
   login ID).
+- **Copy progress / Restore progress** (Account page): copy saves a text backup of ticked topics, saved resources and the
+  plan; pasting it into Restore shows what it contains, then replaces the current progress after confirmation.
 
 The Firebase settings in `index.html` (`FB_CFG`) are public by design; the Firestore security rules are what protect the
 data. Manage users, rules and the reset-email template in the

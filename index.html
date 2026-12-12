@@ -672,6 +672,20 @@ function vLibrary(){
 }
 
 /* account */
+function checkBackup(o){
+  const src=o&&typeof o==='object'?(o.progress&&typeof o.progress==='object'?o.progress:o):null;
+  if(!src||typeof src.done!=='object'||src.done===null)return null;
+  const p=newProgress();let skipped=0;
+  for(const[k,v]of Object.entries(src.done)){if(T[k]&&Number.isFinite(+v))p.done[k]=+v;else skipped++}
+  for(const k of Object.keys(src.saved&&typeof src.saved==='object'?src.saved:{})){if(/^\d+$/.test(k)&&+k<D.res.length)p.saved[k]=1;else skipped++}
+  const pl=src.plan;
+  if(pl&&typeof pl==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(pl.start||'')){
+    const subs=Array.isArray(pl.subs)?pl.subs.filter(x=>S[x]):[];
+    p.plan={start:pl.start,hpw:Math.min(80,Math.max(4,+pl.hpw||20)),order:['marks','syllabus','short'].includes(pl.order)?pl.order:'marks',subs:subs.length?subs:D.subjects.map(s=>s.id)};
+  }
+  if(S[src.last])p.last=src.last;
+  return{p,d:Object.keys(p.done).length,s:Object.keys(p.saved).length,skipped};
+}
 function vAccount(){
   const u=PROF,done=Object.keys(P.done).length,sv2=Object.keys(P.saved).length,j=parseD(u.joined);
   V.innerHTML=`<h1>Account</h1>
@@ -688,12 +702,46 @@ function vAccount(){
    <section class="sec"><h2>Your data</h2>
     <p class="muted">Your progress is saved to your account, so it's the same on every device you log in from. Copy it to keep a backup.</p>
     <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="cpy">Copy progress</button><button class="btn" type="button" id="out2">Sign out</button></p>
+    <textarea class="inp" id="cpyBox" readonly hidden rows="4" style="font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical" aria-label="Your progress backup"></textarea>
+    <h3 style="margin-top:22px">Restore progress</h3>
+    <p class="muted" style="font-size:14px">Paste a backup you copied earlier. You'll see what it contains before anything changes.</p>
+    <textarea class="inp" id="rsTxt" rows="4" spellcheck="false" placeholder='Paste your backup here, starting with {"user":' style="font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical"></textarea>
+    <p style="margin:10px 0 0"><button class="btn" type="button" id="rsChk">Check backup</button></p>
+    <p class="err" id="rsErr" role="alert"></p>
+    <div id="rsAsk" hidden style="border:2px solid var(--blue);border-radius:8px;padding:14px;margin-top:4px">
+     <p id="rsSum" style="margin:0 0 12px"></p>
+     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn red" type="button" id="rsGo">Replace my progress</button><button class="btn" type="button" id="rsNo">Cancel</button></div>
+    </div>
     <div class="danger"><h3 style="margin-bottom:6px">Delete account</h3><p class="muted" style="font-size:14px">This permanently deletes your login, frees your login ID and email, and erases all your progress. Enter your password to confirm.</p>
      <div style="display:flex;gap:10px;flex-wrap:wrap"><input class="inp" id="delPw" type="password" autocomplete="current-password" placeholder="Your password" style="flex:1 1 180px;width:auto"><button class="btn red" type="button" id="delB">Delete account</button></div><p class="err" id="dele" role="alert"></p></div>
    </section>
   </div>`;
   $('#out2').onclick=signOut;
-  $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({user:u.username||EMAIL,progress:P},null,1));toast('Progress copied')}catch(e){toast('Copy was blocked by the browser')}};
+  $('#cpy').onclick=async()=>{const txt=JSON.stringify({user:u.username||EMAIL,saved_on:iso(today()),progress:P});
+    try{await navigator.clipboard.writeText(txt);toast('Progress copied. Paste it into a note or file to keep it.')}
+    catch(e){const b=$('#cpyBox');b.value=txt;b.hidden=false;b.focus();b.select();toast('Copy was blocked. Select the text in the box and copy it yourself.')}};
+  let pending=null;
+  $('#rsTxt').oninput=()=>{$('#rsAsk').hidden=true;$('#rsErr').textContent='';pending=null};
+  $('#rsChk').onclick=()=>{
+    $('#rsErr').textContent='';$('#rsAsk').hidden=true;pending=null;
+    const raw=$('#rsTxt').value.trim();
+    if(!raw)return bad($('#rsTxt'),'Paste your backup into the box first.','#rsErr');
+    let o;try{o=JSON.parse(raw)}catch(e){return bad($('#rsTxt'),'That isn\'t a complete backup. Copy the whole text, from the first { to the last }.','#rsErr')}
+    const r=checkBackup(o);
+    if(!r)return bad($('#rsTxt'),'This text isn\'t a GATE EC Hub progress backup.','#rsErr');
+    pending=r.p;
+    const cur=Object.keys(P.done).length,cs=Object.keys(P.saved).length;
+    $('#rsSum').textContent=`This backup${o.saved_on?` from ${fmt(parseD(o.saved_on))} ${parseD(o.saved_on).getFullYear()}`:''} has ${r.d} topics done, ${r.s} saved resources${r.p.plan?' and a study plan':''}.${r.skipped?` ${r.skipped} entries for topics or resources that no longer exist will be left out.`:''} Restoring replaces your current progress (${cur} topics done, ${cs} saved).`;
+    $('#rsAsk').hidden=false;$('#rsGo').focus();
+  };
+  $('#rsNo').onclick=()=>{$('#rsAsk').hidden=true;pending=null};
+  $('#rsGo').onclick=async()=>{
+    if(!pending)return;setBusy($('#rsGo'),true,'Restoring…');
+    P=pending;PROF.progress=P;clearTimeout(sv);sv=null;
+    try{await api.saveProgress(ME,P);toast('Progress restored')}
+    catch(e){toast('Restored here, but couldn\'t save to your account. Check your connection.');saveP()}
+    vAccount();
+  };
   $('#delB').onclick=async()=>{$('#dele').textContent='';const pw=$('#delPw').value;
     if(!pw)return bad($('#delPw'),'Enter your password to delete your account.','#dele');
     setBusy($('#delB'),true,'Deleting…');
