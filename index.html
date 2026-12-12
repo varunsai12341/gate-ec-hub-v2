@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GATE EC Hub</title>
+<meta name="claude:search" content="A study website for GATE Electronics and Communication aspirants with its own sign-up and login. After signing in, students tick off topics across ten subjects, open TA-picked NPTEL lectures, notes, books and practice links, build a week-by-week study plan and track progress on a dashboard. Cobalt-blue fields carry a circuit schematic where each subject is a component that lights up as topics are finished, like an engineering drawing turned into a study portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Plan: schematic cobalt fields + white paper; one sharp accent (LED red) for progress and action. Barlow Condensed = datasheet lettering, Public Sans = body. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f2e);--ink:light-dark(#0c1233,#e8ebfb);--muted:light-dark(#545d82,#a3abd3);--line:light-dark(#d9ddef,#262f63);--soft:light-dark(#f2f4fc,#111845);--blue:light-dark(#1d38c9,#1a2a9e);--blue2:light-dark(#152aa0,#14207c);--on:#ffffff;--red:light-dark(#e8321f,#ff5b48);--ok:light-dark(#1d38c9,#9fb2ff);--d:'Barlow Condensed',Impact,'Arial Narrow',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Public Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--d);font-weight:700;line-height:1.05;margin:0 0 .4em;letter-spacing:.005em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px)}h3{font-size:22px;font-weight:600}
+a{color:inherit}p{margin:0 0 1em}.muted{color:var(--muted)}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:6px;border:2px solid currentColor;background:transparent;color:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ PUBLIC SITE ============ -->
+<div id="pub">
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--blue);color:var(--on);border-bottom:1px solid rgb(255 255 255/.15)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--d);font-size:24px;font-weight:700;text-decoration:none;color:inherit;margin-right:auto}
+.brand svg{flex:none}
+.top nav{display:flex;gap:18px;font-weight:500}.top nav a{text-decoration:none;opacity:.85}.top nav a:hover{opacity:1;text-decoration:underline}
+@media(max-width:720px){.top nav{display:none}}
+.hero{background:var(--blue);color:var(--on);padding:clamp(28px,5vw,56px) 0 clamp(36px,5vw,64px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero p.lede{font-size:18px;max-width:60ch;opacity:.92}
+.schem{width:100%;height:auto;display:block;color:#fff;margin-top:18px}
+.schem text{font-family:var(--d);fill:currentColor}
+.schem .lbl{font-size:19px;font-weight:600}.schem .mk{font-size:14px;opacity:.8;font-family:'Public Sans',sans-serif}
+.schem .sym{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.schem .box{fill:rgb(255 255 255/.06);stroke:rgb(255 255 255/.55);stroke-width:1.5}
+.schem a:hover .box,.schem a:focus .box{fill:rgb(255 255 255/.16);stroke:#fff}
+.schem .wire{stroke:rgb(255 255 255/.7);stroke-width:2}
+.schem .dim{opacity:.5}.schem .led{fill:var(--red)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px}
+.facts div{font-size:14px;opacity:.9}.facts b{display:block;font-family:var(--d);font-size:34px;line-height:1;font-weight:700}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11h6l3-8 5 16 5-16 5 16 3-8h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>GATE EC Hub</a>
+    <nav aria-label="Sections"><a href="#weightage">Weightage</a><a href="#features">What you get</a><a href="#credits">Guide authors</a></nav>
+    <a class="btn sm" href="#login" id="topLogin">Log in</a>
+  </div>
+</header>
+
+<section class="hero">
+<style>
+.auth{background:var(--bg);color:var(--ink);border-radius:10px;padding:clamp(18px,3vw,28px);box-shadow:0 18px 50px rgb(0 0 30/.35)}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--line);margin-bottom:18px}
+.tabs2 button{background:none;border:0;min-height:46px;font-family:var(--d);font-size:21px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs2 button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.fld{display:block;margin-bottom:14px}.fld>span{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+.fld input,.inp{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.fld input:focus,.inp:focus{border-color:var(--blue);outline:2px solid var(--blue);outline-offset:0}
+.fld input[aria-invalid=true]{border-color:var(--red)}
+.pw{position:relative}.pw input{padding-right:64px}
+.pw button{position:absolute;right:4px;top:4px;bottom:4px;border:0;background:var(--soft);color:var(--ink);border-radius:4px;padding:0 10px;font-size:13px;font-weight:600;cursor:pointer}
+.err{color:var(--red);font-size:14px;font-weight:600;min-height:1.2em;margin:4px 0 0}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}.meter i{height:5px;border-radius:3px;background:var(--line)}
+.meter.s1 i:nth-child(-n+1){background:var(--red)}.meter.s2 i:nth-child(-n+2){background:#e08a1e}.meter.s3 i:nth-child(-n+3){background:var(--ok)}.meter.s4 i{background:var(--ok)}
+.rules{list-style:none;padding:0;margin:8px 0 0;font-size:13px;color:var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.rules li::before{content:"○ ";}.rules li.ok{color:var(--ink)}.rules li.ok::before{content:"● ";color:var(--ok)}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 16px;font-size:14px}
+.row2 label{display:flex;align-items:center;gap:8px;cursor:pointer}.row2 input{width:18px;height:18px;accent-color:var(--blue)}
+.auth .btn.red{width:100%}
+.note{font-size:13px;color:var(--muted);margin:14px 0 0}
+.linkbtn{background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
+:root[data-theme=dark] .linkbtn{color:#9fb2ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .linkbtn{color:#9fb2ff}}
+</style>
+  <div class="wrap">
+    <div>
+      <h1>Every GATE EC topic, with the resources TAs picked for it</h1>
+      <p class="lede">Ten subjects, 400 topics and 579 hand-picked links to NPTEL lectures, notes, books and practice sets. Sign in to tick off topics, plan your weeks up to the exam and watch the syllabus light up.</p>
+      <div class="facts"><div><b id="dCount">–</b>days to GATE 2027</div><div><b>100</b>marks across 10 subjects</div><div><b>~530</b>hours of study mapped</div></div>
+      <svg class="schem" id="heroSchem" viewBox="0 0 660 340" role="img" aria-label="The ten GATE EC subjects drawn as circuit components on one bus, with their marks"></svg>
+    </div>
+
+    <div class="auth" id="auth">
+      <div class="tabs2" role="tablist">
+        <button role="tab" id="tLogin" aria-selected="true" aria-controls="fLogin">Log in</button>
+        <button role="tab" id="tSign" aria-selected="false" aria-controls="fSign">Create account</button>
+      </div>
+
+      <form id="fLogin" novalidate>
+        <label class="fld"><span>Login ID</span><input id="lId" autocomplete="username" placeholder="Username or email" required></label>
+        <label class="fld"><span>Password</span><span class="pw"><input id="lPw" type="password" autocomplete="current-password" required><button type="button" data-eye="lPw">Show</button></span></label>
+        <div class="row2"><label><input type="checkbox" id="lKeep" checked>Keep me signed in</label><button type="button" class="linkbtn" id="forgot">Forgot password?</button></div>
+        <button class="btn red" type="submit" id="lBtn">Log in</button>
+        <p class="err" id="lErr" role="alert"></p>
+        <p class="note" id="forgotNote" hidden>Passwords are stored only as salted hashes, so nobody can read them back. If you've forgotten yours, create a new account. Your old progress stays tied to the old login ID.</p>
+        <p class="note">New here? <button type="button" class="linkbtn" data-go="sign">Create an account</button>, it takes a minute.</p>
+      </form>
+
+      <form id="fSign" novalidate hidden>
+        <label class="fld"><span>Full name</span><input id="sName" autocomplete="name" required></label>
+        <label class="fld"><span>Login ID (username)</span><input id="sUser" autocomplete="username" placeholder="e.g. varun_ec" required><span class="hint">3–20 letters, digits, dot or underscore</span></label>
+        <label class="fld"><span>Email</span><input id="sMail" type="email" autocomplete="email" required></label>
+        <label class="fld"><span>Password</span><span class="pw"><input id="sPw" type="password" autocomplete="new-password" required><button type="button" data-eye="sPw">Show</button></span>
+          <span class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <ul class="rules" id="rules"><li data-r="len">At least 8 characters</li><li data-r="let">A letter</li><li data-r="num">A number</li><li data-r="uid">Not your login ID</li></ul>
+        </label>
+        <label class="fld"><span>Confirm password</span><input id="sPw2" type="password" autocomplete="new-password" required></label>
+        <button class="btn red" type="submit" id="sBtn">Create account</button>
+        <p class="err" id="sErr" role="alert"></p>
+        <p class="note">Accounts and progress are saved in this browser only.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="weightage" style="padding:clamp(40px,6vw,72px) 0">
+<style>
+.wt{display:grid;gap:10px;margin-top:20px}
+.wt .r{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:14px;align-items:center}
+.wt .bar{height:22px;background:var(--soft);border-radius:3px;position:relative}
+.wt .bar i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:3px}
+.wt .n{font-family:var(--d);font-size:20px;font-weight:600;text-align:right;white-space:nowrap}.wt .n small{font-family:'Public Sans',system-ui,sans-serif;font-size:13px;color:var(--muted);font-weight:400}
+@media(max-width:560px){.wt .r{grid-template-columns:minmax(0,1fr) auto}.wt .bar{grid-column:1/-1;grid-row:2}}
+</style>
+  <div class="wrap">
+    <h2>Aptitude and Maths carry over a quarter of the marks</h2>
+    <p class="muted" style="max-width:68ch">Approximate marks out of 100 per subject, with the study hours the TA guides estimate. Use it to decide where your first weeks go.</p>
+    <div class="wt" id="wt"></div>
+  </div>
+</section>
+
+<section id="features" style="background:var(--soft);padding:clamp(40px,6vw,72px) 0">
+<style>
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:24px}
+@media(max-width:820px){.feat{grid-template-columns:minmax(0,1fr)}}
+.feat h3{font-size:26px}.feat svg{display:block;margin-bottom:12px;color:var(--blue)}
+:root[data-theme=dark] .feat svg{color:#9fb2ff}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .feat svg{color:#9fb2ff}}
+</style>
+  <div class="wrap">
+    <h2>What you get after signing in</h2>
+    <div class="feat">
+      <div><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="5" width="34" height="34" rx="4"/><path d="m13 22 6 6 12-13"/></svg><h3>Topic checklists</h3><p>Every chapter broken into topics with study hours. Open a topic to see the lectures, notes, books and practice the TAs chose, then tick it off.</p></div>
+      <div><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="8" width="34" height="31" rx="4"/><path d="M5 17h34M14 4v8M30 4v8M12 25h6M12 31h12"/></svg><h3>A plan that fits your week</h3><p>Pick your start date, hours per week and subject order. The planner lays topics out week by week and tells you whether you finish before 6 February.</p></div>
+      <div><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 22h7l4-10 6 20 6-20 6 20 3-10h6"/></svg><h3>Progress you can see</h3><p>Your dashboard redraws the syllabus as a circuit. Each subject's component lights up as you finish its topics, with a countdown to exam day.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="credits" style="padding:clamp(40px,6vw,72px) 0">
+<style>
+.cred{columns:3 260px;column-gap:40px;margin-top:20px}
+.cred div{break-inside:avoid;margin-bottom:18px}.cred b{font-family:var(--d);font-size:21px;font-weight:600;display:block}.cred span{font-size:14px;color:var(--muted)}
+</style>
+  <div class="wrap">
+    <h2>Written by the GATE EC TA team</h2>
+    <p class="muted" style="max-width:68ch">Each subject guide was put together by teaching assistants. Every link points to the original source: NPTEL, MIT OCW, YouTube, publishers and practice sites.</p>
+    <div class="cred" id="cred"></div>
+  </div>
+</section>
+
+<footer style="background:var(--blue);color:var(--on);padding:32px 0">
+  <div class="wrap" style="font-size:14px">
+    <p><b style="font-family:var(--d);font-size:22px">GATE EC Hub</b></p>
+    <p style="opacity:.85;max-width:80ch">Not an official GATE website. Exam days listed on the original site: 6, 7, 13, 14, 20 and 21 February 2027, results 19 March 2027. Dates can change, so always check the <a href="https://gate2027.iitm.ac.in/" target="_blank" rel="noopener">official GATE 2027 site</a>. Marks and hours are estimates.</p>
+  </div>
+</footer>
+</div>
+
+<!-- ============ SIGNED-IN APP ============ -->
+<div id="app" hidden>
+<style>
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.side{background:var(--blue);color:var(--on);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.side .brand{margin:0 6px 18px;font-size:21px;white-space:nowrap}
+.side a.nv{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:6px;text-decoration:none;font-weight:500;opacity:.85}
+.side a.nv:hover{background:rgb(255 255 255/.1);opacity:1}.side a.nv[aria-current=page]{background:#fff;color:var(--blue2);opacity:1;font-weight:700}
+.side svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.side .me{margin-top:auto;border-top:1px solid rgb(255 255 255/.2);padding:14px 8px 0;font-size:14px}
+.side .me b{display:block;font-size:15px}.side .me button{margin-top:10px;color:#fff;width:100%}
+.searchbtn{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:6px;background:rgb(255 255 255/.12);color:#fff;border:0;cursor:pointer;margin-bottom:10px;font-size:15px}
+.searchbtn kbd{margin-left:auto;border:1px solid rgb(255 255 255/.4);border-radius:4px;padding:0 6px;font:inherit;font-size:12px}
+main.pg{padding:clamp(20px,3.5vw,40px) clamp(16px,3.5vw,44px) 60px;max-width:1240px;width:100%}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:sticky;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:8px 10px;gap:2px;z-index:20}.side .brand span,.side .me,.side .brand{display:none}.side a.nv{flex:none;padding:0 10px;font-size:14px;gap:6px}.searchbtn{margin:0 0 0 auto;flex:none}.searchbtn kbd,.searchbtn span{display:none}}
+.mobOut{display:none}@media(max-width:860px){.mobOut{display:inline-flex}}
+.band{background:var(--blue);color:var(--on);border-radius:10px;padding:clamp(18px,3vw,30px);margin-bottom:28px}
+.kpis{display:flex;flex-wrap:wrap;gap:14px 36px;margin-top:8px}
+.kpis div{font-size:14px;opacity:.92}.kpis b{display:block;font-family:var(--d);font-size:44px;line-height:1;font-weight:700}
+.kpis .big b{font-size:72px;color:#fff}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.sec{margin-bottom:34px}.sec>h2{font-size:30px}
+.prow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 48px;gap:12px;align-items:center;padding:7px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.prow:hover .nm{text-decoration:underline}
+.pb{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.pb i{display:block;height:100%;background:var(--red);border-radius:5px;transition:width .4s}
+.prow .pc{text-align:right;font-family:var(--d);font-size:19px;font-weight:600}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ck{appearance:none;width:24px;height:24px;border:2px solid var(--muted);border-radius:5px;cursor:pointer;display:grid;place-items:center;margin:0;background:var(--bg)}
+.ck:checked{background:var(--red);border-color:var(--red)}.ck:checked::after{content:"";width:11px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.done-t{text-decoration:line-through;color:var(--muted)}
+.sj{grid-template-columns:56px minmax(0,1fr) minmax(0,220px) 48px;padding:14px 0}
+@media(max-width:600px){.sj{grid-template-columns:40px minmax(0,1fr) 48px}.sj .pb{display:none}}
+.empty{padding:22px;border:2px dashed var(--line);border-radius:8px;color:var(--muted)}
+</style>
+<div class="shell">
+  <aside class="side" aria-label="App navigation">
+    <a class="brand" href="#dashboard"><svg width="30" height="20" viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11h6l3-8 5 16 5-16 5 16 3-8h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span>GATE EC Hub</span></a>
+    <button class="searchbtn" id="openQ" type="button" aria-label="Search topics and resources"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Search</span><kbd>/</kbd></button>
+    <a class="nv" href="#dashboard"><svg class="i" viewBox="0 0 24 24"><path d="M2 12h4l3-7 6 14 3-7h4"/></svg>Dashboard</a>
+    <a class="nv" href="#subjects"><svg class="i" viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5zM5 20.5A2.5 2.5 0 0 1 7.5 18H19v3H7.5"/></svg>Subjects</a>
+    <a class="nv" href="#planner"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg>Planner</a>
+    <a class="nv" href="#library"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5 20.5 8 12 12.5 3.5 8zM3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/></svg>Library</a>
+    <a class="nv" href="#account"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>Account</a>
+    <div class="me"><b id="meName"></b><span id="meId" style="opacity:.8"></span><button class="btn sm" id="out1" type="button">Sign out</button></div>
+  </aside>
+  <main class="pg" id="view" tabindex="-1"></main>
+</div>
+
+<div id="pal" hidden>
+<style>
+#pal{position:fixed;inset:0;background:rgb(5 10 40/.55);z-index:50;display:grid;place-items:start center;padding:10vh 16px 16px}
+#pal .card{width:min(640px,100%);background:var(--bg);border-radius:10px;box-shadow:0 20px 60px rgb(0 0 0/.4);overflow:hidden}
+#pal input{width:100%;border:0;border-bottom:2px solid var(--line);padding:16px 18px;min-height:56px;background:var(--bg);color:var(--ink);font-size:18px}
+#pal input:focus{outline:none;border-color:var(--red)}
+#qres{max-height:60vh;overflow:auto;padding:6px}
+#qres a{display:block;padding:10px 12px;border-radius:6px;text-decoration:none}
+#qres a:hover,#qres a.on{background:var(--soft)}#qres small{color:var(--muted);display:block}
+#qres h4{margin:10px 12px 4px;font-size:13px;color:var(--muted);font-weight:600}
+</style>
+  <div class="card" role="dialog" aria-modal="true" aria-label="Search">
+    <input id="q" type="search" placeholder="Search topics and resources, e.g. Bode plot" autocomplete="off">
+    <div id="qres"></div>
+  </div>
+</div>
+</div>
+
+<div id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-weight:600;z-index:60;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s"></div>
+
+<style>
+/* shared app components */
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;color:#fff;white-space:nowrap}
+.k-nptel{background:#1d38c9}.k-video{background:#d2321f}.k-notes{background:#0f7b6c}.k-book{background:#7a3db8}.k-practice{background:#b86a00}.k-link{background:#4f5878}
+.rl{list-style:none;margin:0;padding:0}
+.rl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.rl a.t{font-weight:600;text-decoration:none}.rl a.t:hover{text-decoration:underline}
+.rl p{grid-column:2/3;margin:0;font-size:14px;color:var(--muted)}
+.rl .wh{grid-column:2/3;font-size:13px;color:var(--muted)}
+.star{background:none;border:0;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;color:var(--muted);border-radius:6px}
+.star:hover{background:var(--soft)}.star[aria-pressed=true]{color:var(--red)}
+.star svg{width:20px;height:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:38px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.ctl .inp{min-width:180px}
+select.inp{appearance:auto}
+.chap{margin-top:26px}.chap h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px;margin:0}
+.chap h3 small{font-family:'Public Sans',system-ui,sans-serif;font-size:14px;font-weight:500;color:var(--muted)}
+.topic{border-bottom:1px solid var(--line)}
+.topic .hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0}
+.topic .xp{min-height:36px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:0 10px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.topic .xp[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.topic .bd{padding:0 0 12px 36px}
+.topic.hl{background:var(--soft)}
+@media(max-width:560px){.topic .hd{grid-template-columns:auto minmax(0,1fr) auto}.topic .hd .tag{display:none}.topic .bd{padding-left:0}}
+.wk{border:1.5px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.wk.now{border-color:var(--red);border-width:2px}
+.wk h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:22px;margin-bottom:6px}
+.wk h3 small{font-family:'Public Sans',system-ui,sans-serif;font-size:14px;color:var(--muted);font-weight:500}
+.line{display:flex;gap:2px;height:28px;margin:14px 0 6px}
+.line i{flex:1;background:rgb(255 255 255/.28);border-radius:2px}
+.line i.f{background:#fff}.line i.x{background:var(--red)}.line i.n{outline:2px solid #fff;outline-offset:2px}
+.form2{display:grid;gap:4px;max-width:420px}
+.danger{border:2px solid var(--red);border-radius:8px;padding:16px;margin-top:20px}
+</style>
+
+<script id="cfg">
+window.SITE={exam:"2027-02-06",guideBase:"https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/guides/"};
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KIND={nptel:'NPTEL',video:'Video',notes:'Notes',book:'Book',practice:'Practice',link:'Link'};
+// Subjects drawn on the schematic (order on the board), with marks: available before data loads
+const BOARD=[['aptitude','Aptitude',15],['maths','Maths',13],['networks','Networks',10],['signals','Signals',10],['analog','Analog',10],['digital','Digital',9],['comm','Comm',9],['edc','Devices',8],['control','Control',8],['emft','EMFT',8]];
+
+/* ---------- storage (falls back to memory if the browser blocks it) ---------- */
+const mem={};
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){} return k in mem?mem[k]:d},
+  set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
+};
+const sess={get(){let s=null;try{s=JSON.parse(sessionStorage.getItem('gec.sess')||'null')}catch(e){} return s||store.get('gec.sess',null)},
+  set(v,keep){try{sessionStorage.setItem('gec.sess',JSON.stringify(v))}catch(e){mem['gec.sess']=v} if(keep)store.set('gec.sess',v);else store.del('gec.sess')},
+  clear(){try{sessionStorage.removeItem('gec.sess')}catch(e){} store.del('gec.sess')}};
+
+/* ---------- password hashing: PBKDF2-SHA256, random 16-byte salt ---------- */
+const ITER=210000, te=new TextEncoder();
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pw,salt,iter){
+  const key=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},key,256));
+}
+const same=(a,b)=>{if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
+const users=()=>store.get('gec.users',{});
+const findUser=id=>{id=id.trim().toLowerCase();const U=users();if(U[id])return id;return Object.keys(U).find(k=>U[k].email===id)||null};
+function pwRules(pw,uid){return{len:pw.length>=8,let:/[a-z]/i.test(pw),num:/\d/.test(pw),uid:!!pw&&(!uid||!pw.toLowerCase().includes(uid.toLowerCase()))}}
+function pwScore(pw){if(!pw)return 0;let s=0;if(pw.length>=8)s++;if(pw.length>=12)s++;if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw))s++;if(/\d/.test(pw)&&/[^a-z0-9]/i.test(pw))s++;return Math.max(1,s)}
+
+/* ---------- dates ---------- */
+const parseD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmt=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const EXAM=parseD(SITE.exam);
+const daysLeft=()=>Math.max(0,Math.round((EXAM-today())/864e5));
+$('#dCount').textContent=daysLeft();
+
+/* ---------- schematic ---------- */
+const SYM={
+  networks:'<path d="M0 20h12l4-10 6 20 6-20 6 20 6-20 4 10h16"/>',
+  analog:'<path d="M0 13h14M0 27h14M14 4v32l32-16zM46 20h14M18 13h5M18 27h5M20.5 24.5v5"/>',
+  digital:'<path d="M0 12h18M0 28h18M18 4h12a16 16 0 0 1 0 32H18zM46 20h14"/>',
+  signals:'<circle cx="30" cy="20" r="14"/><path d="M0 20h16M44 20h16M21 20q4.5-9 9 0t9 0"/>',
+  edc:'<path d="M0 20h22M40 20h20M40 7v26"/><path d="M22 7v26l18-13z" fill="currentColor"/>',
+  comm:'<path d="M30 40V12M30 12 18 1M30 12 42 1M30 12V1M46 10a10 10 0 0 1 0 14M51 6a16 16 0 0 1 0 22"/>',
+  emft:'<path d="M0 26h8a5.5 5.5 0 0 1 11 0 5.5 5.5 0 0 1 11 0 5.5 5.5 0 0 1 11 0 5.5 5.5 0 0 1 11 0h8"/>',
+  control:'<circle cx="9" cy="16" r="6"/><rect x="22" y="8" width="18" height="16"/><path d="M15 16h7M40 16h20M50 16v18H9V22"/>',
+  maths:'<text x="30" y="31" text-anchor="middle" style="font:italic 600 34px Georgia,serif;fill:currentColor;stroke:none">∫dx</text>',
+  aptitude:'<text x="30" y="31" text-anchor="middle" style="font:700 30px Georgia,serif;fill:currentColor;stroke:none">Aa</text>'
+};
+function schematic(svg,prog){
+  const cx=i=>66+(i%5)*132, BUS=170;
+  let h=`<path class="wire" d="M14 ${BUS}H646"/><circle cx="14" cy="${BUS}" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="646" cy="${BUS}" r="5" fill="currentColor"/>`;
+  BOARD.forEach(([id,nm,mk],i)=>{
+    const x=cx(i), top=i<5, by=top?44:212, p=prog?prog[id]||0:null;
+    const dim=prog&&p===0?' dim':'';
+    h+=`<path class="wire${dim}" d="M${x} ${top?by+64:BUS}V${top?BUS:by}"/><circle cx="${x}" cy="${BUS}" r="4.5" fill="currentColor"/>`;
+    const inner=`<rect class="box" x="${x-52}" y="${by}" width="104" height="64" rx="5"/>
+      <g class="sym${dim}" transform="translate(${x-30} ${by+7})">${SYM[id]}</g>
+      ${prog?`<rect x="${x-40}" y="${by+53}" width="80" height="4" rx="2" fill="rgb(255 255 255/.25)"/><rect x="${x-40}" y="${by+53}" width="${80*p}" height="4" rx="2" class="led"/>`:''}
+      ${prog&&p>=1?`<circle cx="${x+42}" cy="${by+10}" r="5" class="led"/>`:''}
+      <text class="lbl" x="${x}" y="${top?by-22:by+88}" text-anchor="middle">${nm}</text>
+      <text class="mk" x="${x}" y="${top?by-6:by+104}" text-anchor="middle">${prog?Math.round(p*100)+'% done':mk+' marks'}</text>`;
+    h+=prog?`<a href="#subject-${id}" aria-label="${nm}: ${Math.round(p*100)} percent done">${inner}</a>`:`<g>${inner}</g>`;
+  });
+  svg.innerHTML=h;
+}
+schematic($('#heroSchem'),null);
+
+/* ---------- toast ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2600)}
+
+/* ---------- auth UI ---------- */
+function authTab(which){
+  const sign=which==='sign';
+  $('#tLogin').setAttribute('aria-selected',!sign);$('#tSign').setAttribute('aria-selected',sign);
+  $('#fLogin').hidden=sign;$('#fSign').hidden=!sign;
+  (sign?$('#sName'):$('#lId')).focus({preventScroll:true});
+}
+$('#tLogin').onclick=()=>authTab('login');$('#tSign').onclick=()=>authTab('sign');
+$$('[data-go=sign]').forEach(b=>b.onclick=()=>authTab('sign'));
+$$('[data-eye]').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.eye);const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'});
+$('#forgot').onclick=()=>{$('#forgotNote').hidden=!$('#forgotNote').hidden};
+
+function liveRules(){
+  const pw=$('#sPw').value,r=pwRules(pw,$('#sUser').value.trim());
+  $$('#rules li').forEach(li=>li.classList.toggle('ok',r[li.dataset.r]));
+  $('#meter').className='meter s'+pwScore(pw);
+}
+$('#sPw').oninput=liveRules;$('#sUser').addEventListener('input',liveRules);
+
+function bad(el,msg,errEl){el.setAttribute('aria-invalid','true');el.focus();$(errEl).textContent=msg;return false}
+$$('#auth input').forEach(i=>i.addEventListener('input',()=>i.removeAttribute('aria-invalid')));
+
+$('#fSign').onsubmit=async e=>{
+  e.preventDefault();$('#sErr').textContent='';
+  const name=$('#sName').value.trim(),uid=$('#sUser').value.trim().toLowerCase(),mail=$('#sMail').value.trim().toLowerCase(),pw=$('#sPw').value,pw2=$('#sPw2').value;
+  const U=users();
+  if(name.length<2)return bad($('#sName'),'Enter your name.','#sErr');
+  if(!/^[a-z0-9_.]{3,20}$/.test(uid))return bad($('#sUser'),'Login ID must be 3–20 letters, digits, dots or underscores.','#sErr');
+  if(U[uid])return bad($('#sUser'),'That login ID is taken. Try another.','#sErr');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail))return bad($('#sMail'),'Enter a valid email address.','#sErr');
+  if(Object.values(U).some(u=>u.email===mail))return bad($('#sMail'),'An account with this email already exists. Log in instead.','#sErr');
+  const r=pwRules(pw,uid);
+  if(!r.len||!r.let||!r.num)return bad($('#sPw'),'Password needs 8+ characters with a letter and a number.','#sErr');
+  if(!r.uid)return bad($('#sPw'),'Password must not contain your login ID.','#sErr');
+  if(pw!==pw2)return bad($('#sPw2'),'The two passwords don\'t match.','#sErr');
+  if(!crypto.subtle){$('#sErr').textContent='This browser can\'t hash passwords securely here. Open the site over https.';return}
+  $('#sBtn').disabled=true;$('#sBtn').textContent='Creating account…';
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const hash=await derive(pw,salt,ITER);
+  U[uid]={name,email:mail,salt:b64(salt),hash,iter:ITER,joined:iso(today())};
+  store.set('gec.users',U);
+  $('#sBtn').disabled=false;$('#sBtn').textContent='Create account';
+  $('#fSign').reset();liveRules();
+  startSession(uid,true);toast('Account created. Welcome, '+name.split(' ')[0]+'!');
+};
+
+$('#fLogin').onsubmit=async e=>{
+  e.preventDefault();$('#lErr').textContent='';
+  const id=$('#lId').value.trim(),pw=$('#lPw').value;
+  if(!id)return bad($('#lId'),'Enter your login ID or email.','#lErr');
+  if(!pw)return bad($('#lPw'),'Enter your password.','#lErr');
+  if(!crypto.subtle){$('#lErr').textContent='This browser can\'t check passwords securely here. Open the site over https.';return}
+  const key=id.toLowerCase(),F=store.get('gec.fails',{}),f=F[key]||{n:0,until:0};
+  if(f.until>Date.now()){$('#lErr').textContent=`Too many wrong attempts. Try again in ${Math.ceil((f.until-Date.now())/1000)} seconds.`;return}
+  $('#lBtn').disabled=true;$('#lBtn').textContent='Checking…';
+  const uid=findUser(id),U=users(),u=uid&&U[uid];
+  // hash even for unknown IDs so the response time doesn't reveal which IDs exist
+  const h=await derive(pw,u?unb64(u.salt):new Uint8Array(16),u?u.iter:ITER);
+  $('#lBtn').disabled=false;$('#lBtn').textContent='Log in';
+  if(u&&same(h,u.hash)){delete F[key];store.set('gec.fails',F);$('#lPw').value='';startSession(uid,$('#lKeep').checked);toast('Signed in as '+uid);return}
+  f.n++;if(f.n>=5){f.until=Date.now()+60000;f.n=0}F[key]=f;store.set('gec.fails',F);
+  $('#lPw').value='';
+  bad($('#lPw'),f.until>Date.now()?'Too many wrong attempts. Login is paused for 60 seconds.':`Login ID or password is wrong. ${5-f.n} ${5-f.n===1?'try':'tries'} left before a 60-second pause.`,'#lErr');
+};
+
+/* ---------- session ---------- */
+let ME=null,P=null;
+function startSession(uid,keep){
+  const exp=Date.now()+(keep?30:0.5)*864e5;
+  sess.set({u:uid,exp},keep);
+  if(location.hash==='#dashboard')route();else location.hash='#dashboard';
+}
+function current(){const s=sess.get();if(!s||s.exp<Date.now()){sess.clear();return null}const U=users();return U[s.u]?s.u:null}
+function signOut(){sess.clear();ME=null;P=null;authTab('login');$('#lErr').textContent='';if(location.hash==='#home')route();else location.hash='#home';toast('Signed out')}
+$('#out1').onclick=signOut;
+const pKey=()=>'gec.p.'+ME;
+const saveP=()=>store.set(pKey(),P);
+
+/* ---------- data ---------- */
+let D=null,S={},T={},BYT={};
+const prog=sid=>{const s=S[sid];let d=0,n=0;s.ch.forEach(c=>c[1].forEach(t=>{n++;if(P.done[sid+'/'+t[0]])d++}));return{d,n,p:n?d/n:0}};
+
+function buildPublic(){
+  const max=15;
+  $('#wt').innerHTML=D.subjects.slice().sort((a,b)=>b.marks-a.marks).map(s=>`<div class="r"><span>${esc(s.name)}</span><span class="bar"><i style="width:${s.marks/max*100}%"></i></span><span class="n">${s.marks} <small>marks · ${s.hours} h</small></span></div>`).join('');
+  $('#cred').innerHTML=D.subjects.filter(s=>s.credits.length).map(s=>`<div><b>${esc(s.name)}</b><span>${s.credits.map(esc).join('<br>')}</span></div>`).join('');
+}
+
+/* ---------- views ---------- */
+const V=$('#view');
+const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+function topicRow(key,opts={}){
+  const t=T[key],on=!!P.done[key];
+  return `<li><input type="checkbox" class="ck" data-done="${esc(key)}" ${on?'checked':''} aria-label="Mark ${esc(t.title)} done"><span><a href="#subject-${esc(t.s)}" data-open="${esc(key)}" class="${on?'done-t':''}" style="text-decoration:none;font-weight:600">${esc(t.title)}</a><br><small class="muted">${esc(S[t.s].short)} · ${t.h} h · ${(BYT[key]||[]).length} resources</small></span>${opts.right||''}</li>`;
+}
+
+function vDash(){
+  const all=D.subjects.map(s=>({s,...prog(s.id)}));
+  const done=all.reduce((a,x)=>a+x.d,0),tot=all.reduce((a,x)=>a+x.n,0);
+  let hd=0,ht=0;Object.values(T).forEach(t=>{ht+=t.h;if(P.done[t.key])hd+=t.h});
+  const wk=Object.values(P.done).filter(ts=>ts>Date.now()-7*864e5).length;
+  const pm={};all.forEach(x=>pm[x.s.id]=x.p);
+  const plan=makePlan(),cur=plan.weeks.find(w=>w.now);
+  let next=(cur?cur.items:[]).filter(k=>!P.done[k]);
+  if(!next.length)next=plan.weeks.flatMap(w=>w.items).filter(k=>!P.done[k]);
+  next=next.slice(0,6);
+  const first=U0().name.split(' ')[0];
+  V.innerHTML=`
+  <div class="band">
+    <h1 style="font-size:clamp(30px,4vw,44px)">${greet()}, ${esc(first)}</h1>
+    <div class="kpis">
+      <div class="big"><b>${daysLeft()}</b>days to the first exam day, ${fmt(EXAM)} 2027</div>
+      <div><b>${Math.round(done/tot*100)}%</b>${done} of ${tot} topics done</div>
+      <div><b>${Math.round(hd)}</b>of ${Math.round(ht)} study hours covered</div>
+      <div><b>${wk}</b>topics finished in the last 7 days</div>
+    </div>
+    <svg class="schem" id="dSchem" style="max-width:780px" viewBox="0 0 660 340" role="img" aria-label="Your progress per subject, drawn as circuit components"></svg>
+    <p style="font-size:14px;opacity:.85;margin:6px 0 0">Each component's bar fills as you finish its topics; a red light means the subject is complete. Click a component to open it.</p>
+  </div>
+  <div class="grid2">
+    <section class="sec"><h2>${cur&&P.plan?`Up next, week ${cur.n} of your plan`:'Up next'}</h2>
+      ${P.plan?'':`<p class="muted">No plan yet, so these follow the highest-weightage subjects. <a href="#planner">Set up your planner</a> to fit your hours.</p>`}
+      ${next.length?`<ul class="tl">${next.map(k=>topicRow(k)).join('')}</ul>`:`<div class="empty">Everything in your plan is done. Revise with the library, or add subjects in the planner.</div>`}
+    </section>
+    <section class="sec"><h2>Progress by subject</h2>
+      ${all.sort((a,b)=>b.s.marks-a.s.marks).map(x=>`<a class="prow" href="#subject-${x.s.id}"><span><span class="nm" style="font-weight:600">${esc(x.s.name)}</span><br><small class="muted">${x.s.marks} marks · ${x.d}/${x.n} topics</small></span><span class="pb"><i style="width:${x.p*100}%"></i></span><span class="pc">${Math.round(x.p*100)}%</span></a>`).join('')}
+    </section>
+  </div>`;
+  schematic($('#dSchem'),pm);
+}
+
+function vSubjects(){
+  V.innerHTML=`<h1>Subjects</h1><p class="muted" style="max-width:66ch">Ten subjects, sorted by marks. Open one to see its chapters, tick off topics and get the resources for each.</p>
+  ${D.subjects.slice().sort((a,b)=>b.marks-a.marks).map(s=>{const p=prog(s.id),rc=D.res.filter(r=>r[0]===s.id).length;return `
+   <a class="prow sj" href="#subject-${s.id}">
+     <span style="font-family:Georgia,serif;font-size:24px;font-weight:700;color:var(--red);text-align:center">${esc(s.glyph)}</span>
+     <span><span class="nm" style="font-family:var(--d);font-size:24px;font-weight:600">${esc(s.name)}</span><br><small class="muted">${s.marks} marks · ${s.hours} h · ${p.n} topics · ${rc} resources</small></span>
+     <span class="pb"><i style="width:${p.p*100}%"></i></span><span class="pc">${Math.round(p.p*100)}%</span></a>`}).join('')}`;
+}
+
+let openTopic=null;
+function vSubject(id){
+  const s=S[id];if(!s){location.hash='#subjects';return}
+  P.last=id;saveP();
+  const p=prog(id),rc=D.res.filter(r=>r[0]===id).length;
+  V.innerHTML=`
+  <div class="band" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center">
+    <div style="font:700 clamp(40px,6vw,64px)/1 Georgia,serif;min-width:80px;text-align:center">${esc(s.glyph)}</div>
+    <div><p style="margin:0 0 4px"><a href="#subjects" style="opacity:.85">All subjects</a></p><h1 style="margin:0">${esc(s.name)}</h1>
+      <div class="kpis"><div><b>${s.marks}</b>marks</div><div><b>${s.hours}</b>hours</div><div><b id="sp">${p.d}/${p.n}</b>topics done</div><div><b>${rc}</b>resources</div></div>
+      <p style="margin:14px 0 0"><a class="btn sm" href="${SITE.guideBase}${esc(id)}.pdf" target="_blank" rel="noopener">Open the full TA guide (PDF)</a></p></div>
+  </div>
+  ${s.ch.map((c,ci)=>{const d=c[1].filter(t=>P.done[id+'/'+t[0]]).length;return `<div class="chap"><h3>${esc(c[0])}<small>${d}/${c[1].length} done</small></h3>
+    ${c[1].map(t=>{const key=id+'/'+t[0],rs=BYT[key]||[],on=!!P.done[key];return `<div class="topic" id="tp-${esc(t[0])}">
+      <div class="hd"><input type="checkbox" class="ck" data-done="${esc(key)}" ${on?'checked':''} aria-label="Mark ${esc(t[1])} done">
+        <span class="${on?'done-t':''}" style="font-weight:600">${esc(t[1])}</span><span class="tag">${t[2]} h</span>
+        <button class="xp" type="button" data-xp="${esc(key)}" aria-expanded="false" ${rs.length?'':'disabled style="opacity:.5"'}>${rs.length?`Resources (${rs.length})`:'No links yet'}</button></div>
+      <div class="bd" hidden></div></div>`}).join('')}</div>`}).join('')}
+  ${s.credits.length?`<p class="muted" style="margin-top:30px;font-size:14px">Guide by ${s.credits.map(esc).join('; ')}</p>`:''}`;
+  if(openTopic&&openTopic.startsWith(id+'/')){const b=V.querySelector(`[data-xp="${CSS.escape(openTopic)}"]`);if(b){toggleTopic(b,true);const el=b.closest('.topic');el.classList.add('hl');el.scrollIntoView({block:'center'})}openTopic=null}
+}
+function resItem(i,showWhere){
+  const r=D.res[i],saved=!!P.saved[i];
+  return `<li><span class="badge k-${esc(r[2])}">${esc(KIND[r[2]]||r[2])}</span><a class="t" href="${esc(r[5])}" target="_blank" rel="noopener">${esc(r[3])}</a>
+   <button class="star" type="button" data-star="${i}" aria-pressed="${saved}" aria-label="${saved?'Remove from saved':'Save resource'}"><svg viewBox="0 0 24 24" fill="${saved?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg></button>
+   ${r[4]?`<p>${esc(r[4])}</p>`:''}${showWhere?`<span class="wh">${esc(S[r[0]].short)} · ${r[1].map(t=>T[r[0]+'/'+t]?.title).filter(Boolean).slice(0,3).map(esc).join(', ')}</span>`:''}</li>`;
+}
+function toggleTopic(b,force){
+  const open=force??b.getAttribute('aria-expanded')!=='true',bd=b.closest('.topic').querySelector('.bd');
+  b.setAttribute('aria-expanded',open);bd.hidden=!open;
+  if(open&&!bd.innerHTML)bd.innerHTML=`<ul class="rl">${(BYT[b.dataset.xp]||[]).map(i=>resItem(i,false)).join('')}</ul>`;
+}
+
+/* planner */
+function makePlan(){
+  const cfg=P.plan||{start:iso(today()),hpw:20,order:'marks',subs:D.subjects.map(s=>s.id)};
+  let subs=D.subjects.filter(s=>cfg.subs.includes(s.id));
+  if(cfg.order==='marks')subs.sort((a,b)=>b.marks-a.marks);
+  else if(cfg.order==='short')subs.sort((a,b)=>a.hours-b.hours);
+  const items=subs.flatMap(s=>s.ch.flatMap(c=>c[1].map(t=>s.id+'/'+t[0])));
+  const weeks=[];let w=null;
+  const st=parseD(cfg.start),td=today();
+  items.forEach(k=>{const h=T[k].h;if(!w||(w.h+h>cfg.hpw&&w.items.length)){w={n:weeks.length+1,h:0,items:[]};weeks.push(w)}w.items.push(k);w.h+=h});
+  weeks.forEach(w=>{w.from=new Date(st.getFullYear(),st.getMonth(),st.getDate()+(w.n-1)*7);w.to=new Date(w.from.getFullYear(),w.from.getMonth(),w.from.getDate()+6);w.now=td>=w.from&&td<=w.to;w.late=w.from>=EXAM});
+  return{cfg,weeks};
+}
+function vPlanner(){
+  const {cfg,weeks}=makePlan();
+  const end=weeks.length?weeks[weeks.length-1].to:parseD(cfg.start);
+  const late=weeks.filter(w=>w.late).length;
+  const wkToExam=Math.max(0,Math.ceil((EXAM-parseD(cfg.start))/(7*864e5)));
+  V.innerHTML=`<h1>Study planner</h1>
+  <p class="muted" style="max-width:68ch">Topics are packed into weeks up to your weekly hours, in the order you choose. Tick topics here or on subject pages; both stay in sync.</p>
+  <form class="ctl" id="pf">
+    <label>Start date<input class="inp" type="date" id="pStart" value="${esc(cfg.start)}"></label>
+    <label>Hours per week<input class="inp" type="number" id="pH" min="4" max="80" step="1" value="${cfg.hpw}" style="min-width:120px"></label>
+    <label>Order<select class="inp" id="pO"><option value="marks">Highest marks first</option><option value="syllabus">Syllabus order</option><option value="short">Shortest subjects first</option></select></label>
+  </form>
+  <div class="chips" id="pS" role="group" aria-label="Subjects in the plan">${D.subjects.map(s=>`<button type="button" class="chip" data-sub="${s.id}" aria-pressed="${cfg.subs.includes(s.id)}">${esc(s.short)}</button>`).join('')}</div>
+  <div class="band" style="margin-top:22px">
+    <h2 style="margin:0">${!weeks.length?'Pick at least one subject':late?`This plan runs ${late} week${late>1?'s':''} past exam day`:`This plan finishes ${fmt(end)}, before exam day`}</h2>
+    <p style="margin:6px 0 0;opacity:.9">${weeks.length} weeks at ${cfg.hpw} h/week · ${wkToExam} weeks between your start date and ${fmt(EXAM)} 2027${late?`. Raise your weekly hours to about ${Math.ceil(weeks.reduce((a,w)=>a+w.h,0)/Math.max(1,wkToExam))} h to finish in time.`:''}</p>
+    <div class="line" aria-hidden="true">${weeks.map(w=>`<i class="${w.items.every(k=>P.done[k])?'f':''} ${w.late?'x':''} ${w.now?'n':''}" title="Week ${w.n}"></i>`).join('')}</div>
+    <small style="opacity:.85">Each block is a week: white = all topics done, faint = still to do, red = after exam day, outlined = this week.</small>
+  </div>
+  ${weeks.map(w=>{const d=w.items.filter(k=>P.done[k]).length;return `<div class="wk ${w.now?'now':''}" id="wk-${w.n}"><h3>Week ${w.n}${w.now?' · this week':''}<small>${fmt(w.from)} – ${fmt(w.to)} · ${w.h} h · ${d}/${w.items.length} done${w.late?' · after exam day':''}</small></h3><ul class="tl">${w.items.map(k=>topicRow(k)).join('')}</ul></div>`}).join('')}`;
+  $('#pO').value=cfg.order;
+  const upd=()=>{const subs=$$('#pS .chip').filter(c=>c.getAttribute('aria-pressed')==='true').map(c=>c.dataset.sub);
+    P.plan={start:$('#pStart').value||iso(today()),hpw:Math.min(80,Math.max(4,+$('#pH').value||20)),order:$('#pO').value,subs};saveP();const y=scrollY;vPlanner();scrollTo(0,y)};
+  $('#pStart').onchange=upd;$('#pH').onchange=upd;$('#pO').onchange=upd;
+  $$('#pS .chip').forEach(c=>c.onclick=()=>{c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');upd()});
+}
+
+/* library */
+let LF={k:'all',s:'all',q:'',n:40};
+function vLibrary(){
+  V.innerHTML=`<h1>Resource library</h1><p class="muted" style="max-width:66ch">All ${D.res.length} links from the TA guides. Star a resource to keep it in Saved.</p>
+  <div class="ctl"><label style="flex:1 1 260px">Search<input class="inp" id="lq" type="search" placeholder="Title, description or topic" value="${esc(LF.q)}"></label>
+   <label>Subject<select class="inp" id="ls"><option value="all">All subjects</option>${D.subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label></div>
+  <div class="chips" id="lk">${[['all','All'],...Object.entries(KIND),['saved','Saved']].map(([k,l])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${LF.k===k}">${l}</button>`).join('')}</div>
+  <p class="muted" id="lc" style="margin:16px 0 0;font-size:14px"></p><ul class="rl" id="ll"></ul>
+  <p><button class="btn sm" type="button" id="lm" hidden>Show 40 more</button></p>`;
+  $('#ls').value=LF.s;
+  const draw=()=>{
+    const q=LF.q.toLowerCase();
+    const hits=D.res.map((r,i)=>i).filter(i=>{const r=D.res[i];
+      if(LF.k==='saved'?!P.saved[i]:LF.k!=='all'&&r[2]!==LF.k)return false;
+      if(LF.s!=='all'&&r[0]!==LF.s)return false;
+      if(!q)return true;
+      return (r[3]+' '+r[4]+' '+r[1].map(t=>T[r[0]+'/'+t]?.title||'').join(' ')).toLowerCase().includes(q)});
+    $('#lc').textContent=hits.length?`Showing ${Math.min(LF.n,hits.length)} of ${hits.length}`:'';
+    $('#ll').innerHTML=hits.length?hits.slice(0,LF.n).map(i=>resItem(i,true)).join(''):`<li style="display:block"><div class="empty">${LF.k==='saved'?'Nothing saved yet. Star resources on subject pages or here to collect them.':'No resources match. Try a shorter search or another subject.'}</div></li>`;
+    $('#lm').hidden=hits.length<=LF.n;
+  };
+  $('#lq').oninput=e=>{LF.q=e.target.value;LF.n=40;draw()};
+  $('#ls').onchange=e=>{LF.s=e.target.value;LF.n=40;draw()};
+  $$('#lk .chip').forEach(c=>c.onclick=()=>{LF.k=c.dataset.k;LF.n=40;$$('#lk .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));draw()});
+  $('#lm').onclick=()=>{LF.n+=40;draw()};
+  draw();
+}
+
+/* account */
+const U0=()=>users()[ME];
+function vAccount(){
+  const u=U0(),done=Object.keys(P.done).length,sv=Object.keys(P.saved).length;
+  V.innerHTML=`<h1>Account</h1>
+  <div class="band"><div class="kpis"><div><b style="font-size:32px">${esc(u.name)}</b>Login ID: ${esc(ME)}</div><div><b style="font-size:32px">${esc(u.email)}</b>Email</div><div><b style="font-size:32px">${fmt(parseD(u.joined))} ${parseD(u.joined).getFullYear()}</b>Joined</div><div><b style="font-size:32px">${done}</b>topics done</div><div><b style="font-size:32px">${sv}</b>saved resources</div></div></div>
+  <div class="grid2">
+   <section class="sec"><h2>Change password</h2>
+    <form id="cp" class="form2" novalidate>
+     <label class="fld"><span>Current password</span><input id="c0" type="password" autocomplete="current-password"></label>
+     <label class="fld"><span>New password</span><input id="c1" type="password" autocomplete="new-password"><span class="hint">8+ characters with a letter and a number</span></label>
+     <label class="fld"><span>Confirm new password</span><input id="c2" type="password" autocomplete="new-password"></label>
+     <button class="btn red" type="submit" id="cpb">Change password</button><p class="err" id="cpe" role="alert"></p></form>
+   </section>
+   <section class="sec"><h2>Your data</h2>
+    <p class="muted">Your account and progress are saved in this browser. Copy your progress to keep a backup.</p>
+    <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="cpy">Copy progress</button><button class="btn" type="button" id="out2">Sign out</button></p>
+    <div class="danger"><h3 style="margin-bottom:6px">Delete account</h3><p class="muted" style="font-size:14px">This removes your login and all progress from this browser. Type your login ID to confirm.</p>
+     <div style="display:flex;gap:10px;flex-wrap:wrap"><input class="inp" id="delId" placeholder="${esc(ME)}" style="flex:1 1 180px;width:auto"><button class="btn red" type="button" id="delB">Delete account</button></div><p class="err" id="dele"></p></div>
+   </section>
+  </div>`;
+  $('#out2').onclick=signOut;
+  $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({user:ME,progress:P},null,1));toast('Progress copied')}catch(e){toast('Copy was blocked by the browser')}};
+  $('#delB').onclick=()=>{if($('#delId').value.trim().toLowerCase()!==ME){$('#dele').textContent='Type your login ID exactly to delete.';return}
+    const U=users();delete U[ME];store.set('gec.users',U);store.del(pKey());signOut();toast('Account deleted')};
+  $('#cp').onsubmit=async e=>{e.preventDefault();$('#cpe').textContent='';
+    const u=U0(),a=$('#c0').value,b=$('#c1').value,c=$('#c2').value;
+    const h=await derive(a,unb64(u.salt),u.iter);
+    if(!same(h,u.hash))return bad($('#c0'),'Current password is wrong.','#cpe');
+    const r=pwRules(b,ME);if(!r.len||!r.let||!r.num)return bad($('#c1'),'New password needs 8+ characters with a letter and a number.','#cpe');
+    if(!r.uid)return bad($('#c1'),'New password must not contain your login ID.','#cpe');
+    if(b!==c)return bad($('#c2'),'The new passwords don\'t match.','#cpe');
+    const salt=crypto.getRandomValues(new Uint8Array(16));const U=users();
+    U[ME]={...U[ME],salt:b64(salt),hash:await derive(b,salt,ITER),iter:ITER};store.set('gec.users',U);$('#cp').reset();toast('Password changed')};
+}
+
+/* ---------- shared clicks in app ---------- */
+V.addEventListener('change',e=>{
+  const k=e.target.dataset.done;if(!k)return;
+  if(e.target.checked)P.done[k]=Date.now();else delete P.done[k];saveP();
+  const lbl=e.target.closest('li,.hd')?.querySelector('a[data-open],.hd>span');if(lbl)lbl.classList.toggle('done-t',e.target.checked);
+  toast(e.target.checked?'Marked done':'Marked not done');
+  const sp=$('#sp');if(sp){const p=prog(T[k].s);sp.textContent=`${p.d}/${p.n}`}
+  if(['#dashboard','#planner'].includes(location.hash)){const y=scrollY;route();scrollTo(0,y)}
+});
+V.addEventListener('click',e=>{
+  const xp=e.target.closest('[data-xp]');if(xp){toggleTopic(xp);return}
+  const st=e.target.closest('[data-star]');if(st){const i=st.dataset.star;if(P.saved[i])delete P.saved[i];else P.saved[i]=1;saveP();const on=!!P.saved[i];st.setAttribute('aria-pressed',on);st.querySelector('svg').setAttribute('fill',on?'currentColor':'none');toast(on?'Saved':'Removed from saved');return}
+  const op=e.target.closest('[data-open]');if(op){openTopic=op.dataset.open}
+});
+
+/* ---------- search palette ---------- */
+let qSel=0;
+function openPal(){$('#pal').hidden=false;$('#q').value='';drawQ();$('#q').focus()}
+function closePal(){$('#pal').hidden=true}
+function drawQ(){
+  const q=$('#q').value.trim().toLowerCase();
+  if(q.length<2){$('#qres').innerHTML='<p class="muted" style="padding:12px">Type at least two letters.</p>';return}
+  const tp=Object.values(T).filter(t=>t.title.toLowerCase().includes(q)).slice(0,8);
+  const rs=D.res.map((r,i)=>i).filter(i=>(D.res[i][3]+' '+D.res[i][4]).toLowerCase().includes(q)).slice(0,8);
+  $('#qres').innerHTML=(tp.length?'<h4>Topics</h4>'+tp.map(t=>`<a href="#subject-${esc(t.s)}" data-open="${esc(t.key)}">${esc(t.title)}<small>${esc(S[t.s].name)} · ${esc(t.ch)}</small></a>`).join(''):'')+
+    (rs.length?'<h4>Resources</h4>'+rs.map(i=>`<a href="${esc(D.res[i][5])}" target="_blank" rel="noopener">${esc(D.res[i][3])}<small>${esc(KIND[D.res[i][2]])} · ${esc(S[D.res[i][0]].short)}</small></a>`).join(''):'')||'<p class="muted" style="padding:12px">No matches. Try another word.</p>';
+  qSel=0;mark();
+}
+const mark=()=>$$('#qres a').forEach((a,i)=>a.classList.toggle('on',i===qSel));
+$('#q').oninput=drawQ;
+$('#q').onkeydown=e=>{const L=$$('#qres a');if(e.key==='ArrowDown'){qSel=Math.min(L.length-1,qSel+1);mark();e.preventDefault()}else if(e.key==='ArrowUp'){qSel=Math.max(0,qSel-1);mark();e.preventDefault()}else if(e.key==='Enter'&&L[qSel]){L[qSel].click()}};
+$('#qres').onclick=e=>{const a=e.target.closest('a');if(!a)return;if(a.dataset.open){openTopic=a.dataset.open;if(location.hash==='#subject-'+T[a.dataset.open].s){e.preventDefault();route()}}closePal()};
+$('#pal').onclick=e=>{if(e.target.id==='pal')closePal()};
+$('#openQ').onclick=openPal;
+document.addEventListener('keydown',e=>{if(!ME)return;if(e.key==='Escape'&&!$('#pal').hidden)closePal();else if(e.key==='/'&&$('#pal').hidden&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();openPal()}});
+
+/* ---------- router ---------- */
+function route(){
+  const h=location.hash.slice(1)||'home';
+  ME=current();
+  if(!ME){
+    $('#app').hidden=true;$('#pub').hidden=false;document.title='GATE EC Hub';
+    if(['login','signup'].includes(h)||!['home','weightage','features','credits'].includes(h)){
+      authTab(h==='signup'?'sign':'login');
+      if(!['home','login','signup'].includes(h))$('#lErr').textContent='Log in to open that page.';
+      $('#auth').scrollIntoView({block:'center'});
+    }
+    return;
+  }
+  if(!D){V.innerHTML='<p class="muted">Loading subjects…</p>';}
+  P=store.get(pKey(),null)||{done:{},saved:{},plan:null,last:null};P.done||={};P.saved||={};
+  $('#pub').hidden=true;$('#app').hidden=false;
+  const u=U0();$('#meName').textContent=u.name;$('#meId').textContent=ME;
+  if(!D)return;
+  const keep=!!openTopic;
+  const view=h.startsWith('subject-')?'subjects':h;
+  $$('.side a.nv').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
+  const map={dashboard:vDash,subjects:vSubjects,planner:vPlanner,library:vLibrary,account:vAccount};
+  if(h.startsWith('subject-'))vSubject(h.slice(8));
+  else if(map[h])map[h]();
+  else{try{history.replaceState(null,'','#dashboard')}catch(e){}vDash()}
+  document.title=(h.startsWith('subject-')?S[h.slice(8)]?.name:h[0].toUpperCase()+h.slice(1))+' · GATE EC Hub';
+  if(!keep)scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+/* ---------- load data ---------- */
+(async()=>{
+  route();
+  try{
+    const res=await fetch('data.json');if(!res.ok)throw new Error(res.status);
+    D=await res.json();
+  }catch(e){
+    const msg='The subject library could not load. Check your connection and reload the page.';
+    $('#wt').textContent=msg;if(ME)V.innerHTML=`<div class="empty">${msg}</div>`;return;
+  }
+  D.subjects.forEach(s=>{S[s.id]=s;s.ch.forEach(c=>c[1].forEach(t=>{const key=s.id+'/'+t[0];T[key]={key,s:s.id,tid:t[0],title:t[1],h:t[2],ch:c[0]}}))});
+  D.res.forEach((r,i)=>r[1].forEach(t=>{(BYT[r[0]+'/'+t]||=[]).push(i)}));
+  buildPublic();route();
+})();
+}
+</script>
+</body>
+</html>
