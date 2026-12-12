@@ -22,19 +22,25 @@ Press `/` anywhere after signing in to search topics and resources.
 
 ## How login works
 
-- Passwords need at least 8 characters, a letter and a number, and must not contain the login ID.
-- Passwords are never stored. The site keeps a salted PBKDF2-SHA256 hash (210,000 rounds) and checks the password
-  against it at login.
-- After 5 wrong passwords, login for that ID pauses for 60 seconds.
-- **Forgot password:** at sign-up, each account gets a one-time recovery key (like `K7QM-2XWD-9RFA-P3HT`), stored only
-  as a hash. "Forgot password?" on the login form resets the password using the login ID and that key. Each reset issues
-  a new key, and a lost key can be replaced from the Account page while signed in. Without the key, a password can't be
-  recovered.
-- "Keep me signed in" keeps you logged in for 30 days. Without it, you're signed out when the tab closes.
+Accounts use [Firebase](https://firebase.google.com/) (project `gate-ec-hub-332e3`, free Spark plan):
 
-**Limitation:** accounts and progress are stored in the visitor's own browser (localStorage). An account made on one
-browser or device can't log in from another, and clearing browser data removes it. For real accounts that work
-everywhere, connect a login service such as Firebase Authentication or Supabase.
+- **Firebase Authentication** (email and password) stores passwords securely and makes each email usable by only one
+  account.
+- **Cloud Firestore** (region asia-south1, Mumbai) holds two collections:
+  - `usernames/{loginId}` claims a login ID for one account. The security rules only allow creating an ID nobody owns yet,
+    so the same login ID can't be registered twice.
+  - `users/{uid}` holds each person's name, login ID, join date and progress. Only that signed-in person can read or
+    change it.
+- People log in with their login ID or email, and their progress is the same on every device.
+- Passwords need at least 8 characters, a letter and a number, and must not contain the login ID.
+- **Forgot password?** emails a reset link from Firebase. The same message shows whether or not the account exists, so
+  nobody can use it to test which emails are registered.
+- On the Account page people can change their password or permanently delete their account (which frees the email and
+  login ID).
+
+The Firebase settings in `index.html` (`FB_CFG`) are public by design; the Firestore security rules are what protect the
+data. Manage users, rules and the reset-email template in the
+[Firebase console](https://console.firebase.google.com/project/gate-ec-hub-332e3).
 
 ## Files
 
@@ -61,6 +67,7 @@ tools/make_data_json.py  rebuilds data.json from the original project's data fil
 | Exam dates and result date shown in the footer | `index.html`: the `<footer>` text |
 | Link to the guide PDFs | `index.html`: `guideBase` in the `window.SITE` block (points to the original site's PDFs) |
 | Colours and fonts | `index.html`: the `:root` variables in the first `<style>` block |
+| Firebase project settings | `index.html`: `FB_CFG` near the top of the main script |
 
 Open the file on GitHub, click the **pencil** icon, make the change and **Commit changes**. The site updates in about
 a minute.
@@ -80,7 +87,8 @@ a minute.
 
 ## Previewing on your own computer
 
-The page loads `data.json`, so open it through a local server, not by double-clicking the file:
+The page loads `data.json`, so open it through a local server, not by double-clicking the file. Login works from
+`localhost` because it is an authorised domain in Firebase:
 
 ```
 python -m http.server 8000

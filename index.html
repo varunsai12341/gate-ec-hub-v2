@@ -95,6 +95,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}[hidden]{display:none!i
     </div>
 
     <div class="auth" id="auth">
+      <p class="note" id="authNote" hidden style="margin:0 0 14px;color:var(--red);font-weight:600">Sign-in isn't available in this preview. Use the live site: <a href="https://varunsai12341.github.io/gate-ec-hub-v2/" target="_blank" rel="noopener">varunsai12341.github.io/gate-ec-hub-v2</a></p>
       <div class="tabs2" role="tablist">
         <button role="tab" id="tLogin" aria-selected="true" aria-controls="fLogin">Log in</button>
         <button role="tab" id="tSign" aria-selected="false" aria-controls="fSign">Create account</button>
@@ -120,24 +121,17 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}[hidden]{display:none!i
         <label class="fld"><span>Confirm password</span><input id="sPw2" type="password" autocomplete="new-password" required></label>
         <button class="btn red" type="submit" id="sBtn">Create account</button>
         <p class="err" id="sErr" role="alert"></p>
-        <p class="note">Accounts and progress are saved in this browser only.</p>
+        <p class="note">Each email and each login ID can belong to only one account.</p>
       </form>
 
       <form id="fReset" novalidate hidden>
         <h3 style="font-size:26px;margin-bottom:4px">Reset your password</h3>
-        <p class="hint" style="margin:0 0 16px">Use the recovery key you saved when you created your account.</p>
-        <label class="fld"><span>Login ID</span><input id="rId" autocomplete="username" placeholder="Username or email"></label>
-        <label class="fld"><span>Recovery key</span><input id="rKey" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase;letter-spacing:.06em"></label>
-        <label class="fld"><span>New password</span><span class="pw"><input id="rPw" type="password" autocomplete="new-password"><button type="button" data-eye="rPw">Show</button></span><span class="hint">8+ characters with a letter and a number</span></label>
-        <label class="fld"><span>Confirm new password</span><input id="rPw2" type="password" autocomplete="new-password"></label>
-        <button class="btn red" type="submit" id="rBtn">Reset password</button>
+        <p class="hint" style="margin:0 0 16px">Enter your login ID or email. We'll email you a link to choose a new password.</p>
+        <label class="fld"><span>Login ID or email</span><input id="rId" autocomplete="username" placeholder="Username or email"></label>
+        <button class="btn red" type="submit" id="rBtn">Send reset link</button>
         <p class="err" id="rErr" role="alert"></p>
-        <div id="so" hidden style="border:2px solid var(--red);border-radius:8px;padding:14px;margin-top:6px">
-          <p style="margin:0 0 10px;font-size:14px">This account was made before recovery keys existed, so its password can't be reset. You can remove it from this browser and sign up again with the same email. Its saved progress will be deleted.</p>
-          <button class="btn sm red" type="button" id="soB">Remove old account and sign up again</button>
-        </div>
-        <p class="note">Lost your recovery key too? Passwords are stored only as scrambled hashes, so nobody can look yours up. You'll need to create a new account.</p>
-        <p class="note" style="margin-top:6px"><button type="button" class="linkbtn" data-go="login">Back to log in</button></p>
+        <p id="rOk" role="status" hidden style="background:var(--soft);border-radius:8px;padding:12px 14px;font-size:14px;margin:6px 0 0">If an account uses that login ID or email, a reset link is on its way to its inbox. Check spam too. Open the link, choose a new password, then come back and log in.</p>
+        <p class="note"><button type="button" class="linkbtn" data-go="login">Back to log in</button></p>
       </form>
     </div>
   </div>
@@ -265,21 +259,6 @@ main.pg{padding:clamp(20px,3.5vw,40px) clamp(16px,3.5vw,44px) 60px;max-width:124
 </div>
 </div>
 
-<div id="keyDlg" hidden>
-<style>
-#keyDlg{position:fixed;inset:0;background:rgb(5 10 40/.6);z-index:55;display:grid;place-items:center;padding:16px}
-#keyDlg .card{width:min(520px,100%);background:var(--bg);color:var(--ink);border-radius:10px;padding:clamp(20px,4vw,32px);box-shadow:0 20px 60px rgb(0 0 0/.4)}
-#keyDlg .key{font:700 clamp(22px,5vw,30px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;background:var(--soft);border:2px dashed var(--blue);border-radius:8px;padding:16px;text-align:center;margin:16px 0;user-select:all;overflow-wrap:anywhere}
-</style>
-  <div class="card" role="dialog" aria-modal="true" aria-labelledby="kT">
-    <h2 id="kT">Save your recovery key</h2>
-    <p id="kLead"></p>
-    <div class="key" id="kVal"></div>
-    <p class="muted" style="font-size:14px">This is the only time it's shown. Keep it in a notes app, a photo or on paper. Using it to reset your password gives you a new one.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="kCopy">Copy key</button><button class="btn red" type="button" id="kOk">I've saved it</button></div>
-  </div>
-</div>
-
 <div id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-weight:600;z-index:60;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s"></div>
 
 <style>
@@ -332,28 +311,44 @@ const KIND={nptel:'NPTEL',video:'Video',notes:'Notes',book:'Book',practice:'Prac
 // Subjects drawn on the schematic (order on the board), with marks: available before data loads
 const BOARD=[['aptitude','Aptitude',15],['maths','Maths',13],['networks','Networks',10],['signals','Signals',10],['analog','Analog',10],['digital','Digital',9],['comm','Comm',9],['edc','Devices',8],['control','Control',8],['emft','EMFT',8]];
 
-/* ---------- storage (falls back to memory if the browser blocks it) ---------- */
-const mem={};
-const store={
-  get(k,d){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){} return k in mem?mem[k]:d},
-  set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
-  del(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
-};
-const sess={get(){let s=null;try{s=JSON.parse(sessionStorage.getItem('gec.sess')||'null')}catch(e){} return s||store.get('gec.sess',null)},
-  set(v,keep){try{sessionStorage.setItem('gec.sess',JSON.stringify(v))}catch(e){mem['gec.sess']=v} if(keep)store.set('gec.sess',v);else store.del('gec.sess')},
-  clear(){try{sessionStorage.removeItem('gec.sess')}catch(e){} store.del('gec.sess')}};
-
-/* ---------- password hashing: PBKDF2-SHA256, random 16-byte salt ---------- */
-const ITER=210000, te=new TextEncoder();
-const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
-const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function derive(pw,salt,iter){
-  const key=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
-  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},key,256));
+/* ---------- accounts: Firebase Authentication + Firestore ---------- */
+const FB_CFG={apiKey:"AIzaSyDdoUFC5wtYahqlHv8tgyzo3pmemdObvCk",authDomain:"gate-ec-hub-332e3.firebaseapp.com",projectId:"gate-ec-hub-332e3",storageBucket:"gate-ec-hub-332e3.firebasestorage.app",messagingSenderId:"78346394585",appId:"1:78346394585:web:508926cb700178c921d7c8"};
+const SDK='https://www.gstatic.com/firebasejs/13.5.0/';
+const newProgress=()=>({done:{},saved:{},plan:null,last:null});
+async function loadApi(){
+  if(window.FAKE_API)return window.FAKE_API;
+  const [{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(m=>import(SDK+'firebase-'+m+'.js')));
+  const app=initializeApp(FB_CFG),auth=A.getAuth(app),db=F.getFirestore(app);
+  const uref=uid=>F.doc(db,'users',uid),nref=n=>F.doc(db,'usernames',n);
+  const reauth=async pw=>{const u=auth.currentUser;await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,pw))};
+  return{
+    onUser:cb=>A.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,email:u.email}:null)),
+    idTaken:async n=>(await F.getDoc(nref(n))).exists(),
+    emailFor:async n=>{const s=await F.getDoc(nref(n));return s.exists()?s.data().email:null},
+    async signUp({name,username,email,password}){
+      const {user}=await A.createUserWithEmailAndPassword(auth,email,password);
+      // the usernames rule only allows creating a login ID that nobody owns yet
+      try{await F.setDoc(nref(username),{uid:user.uid,email})}
+      catch(e){await A.deleteUser(user).catch(()=>{});throw{code:'id-taken'}}
+      const prof={name,username,joined:iso(today()),progress:newProgress()};
+      await F.setDoc(uref(user.uid),prof);
+      return{uid:user.uid,email,prof};
+    },
+    async signIn(email,pw,keep){await A.setPersistence(auth,keep?A.browserLocalPersistence:A.browserSessionPersistence);await A.signInWithEmailAndPassword(auth,email,pw)},
+    signOut:()=>A.signOut(auth),
+    reset:email=>A.sendPasswordResetEmail(auth,email),
+    async profile(uid,email){const s=await F.getDoc(uref(uid));if(s.exists())return s.data();
+      const prof={name:email.split('@')[0],username:'',joined:iso(today()),progress:newProgress()};await F.setDoc(uref(uid),prof);return prof},
+    saveProgress:(uid,p)=>F.updateDoc(uref(uid),{progress:p}),
+    async changePw(cur,nw){await reauth(cur);await A.updatePassword(auth.currentUser,nw)},
+    async deleteAccount(pw,username){await reauth(pw);const u=auth.currentUser;await F.deleteDoc(uref(u.uid));if(username)await F.deleteDoc(nref(username)).catch(()=>{});await A.deleteUser(u)}
+  };
 }
-const same=(a,b)=>{if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
-const users=()=>store.get('gec.users',{});
-const findUser=id=>{id=id.trim().toLowerCase();const U=users();if(U[id])return id;return Object.keys(U).find(k=>U[k].email===id)||null};
+const WRONG='Login ID or password is wrong.';
+const ERR={'auth/email-already-in-use':'An account with this email already exists. Log in instead.','id-taken':'That login ID is taken. Try another.','auth/invalid-email':'Enter a valid email address.','auth/invalid-credential':WRONG,'auth/wrong-password':WRONG,'auth/user-not-found':WRONG,'auth/invalid-login-credentials':WRONG,'auth/too-many-requests':'Too many attempts. Wait a few minutes, or reset your password.','auth/network-request-failed':'Can\'t reach the login server. Check your connection and try again.','auth/weak-password':'Choose a stronger password.','permission-denied':'The server refused that change. Reload the page and try again.'};
+const errMsg=e=>ERR[e?.code]||'Something went wrong. Try again.';
+const isWrong=e=>ERR[e?.code]===WRONG;
+const ID_RE=/^[a-z0-9_.]{3,20}$/;
 function pwRules(pw,uid){return{len:pw.length>=8,let:/[a-z]/i.test(pw),num:/\d/.test(pw),uid:!!pw&&(!uid||!pw.toLowerCase().includes(uid.toLowerCase()))}}
 function pwScore(pw){if(!pw)return 0;let s=0;if(pw.length>=8)s++;if(pw.length>=12)s++;if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw))s++;if(/\d/.test(pw)&&/[^a-z0-9]/i.test(pw))s++;return Math.max(1,s)}
 
@@ -399,67 +394,21 @@ function schematic(svg,prog){
 schematic($('#heroSchem'),null);
 
 /* ---------- toast ---------- */
-/* ---------- recovery keys: 16 chars from a 32-letter alphabet (80 bits), stored only as a PBKDF2 hash ---------- */
-const KA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const newKey=()=>{const b=crypto.getRandomValues(new Uint8Array(16));let k='';b.forEach(x=>k+=KA[x%32]);return k.match(/.{4}/g).join('-')};
-const normKey=k=>k.toUpperCase().replace(/[^A-Z0-9]/g,'');
-async function keyFields(key){const salt=crypto.getRandomValues(new Uint8Array(16));return{rsalt:b64(salt),rhash:await derive(normKey(key),salt,ITER),rdate:iso(today())}}
-function showKey(key,title,lead,then){
-  $('#kT').textContent=title;$('#kLead').textContent=lead;$('#kVal').textContent=key;$('#keyDlg').hidden=false;$('#kOk').focus();
-  $('#kCopy').onclick=async()=>{try{await navigator.clipboard.writeText(key);toast('Recovery key copied')}catch(e){toast('Copy was blocked. Write the key down instead.')}};
-  $('#kOk').onclick=()=>{$('#keyDlg').hidden=true;then&&then()};
-}
-
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2600)}
 
 /* ---------- auth UI ---------- */
+let api=null,API_FAIL=false,AUTH_READY=false,CUR=null,busy=false,ME=null,PROF=null,EMAIL='',P=null;
 function authTab(which){
   const sign=which==='sign',reset=which==='reset';
   $('#tLogin').setAttribute('aria-selected',!sign&&!reset);$('#tSign').setAttribute('aria-selected',sign);
-  $('#fLogin').hidden=sign||reset;$('#fSign').hidden=!sign;$('#fReset').hidden=!reset;$('#so').hidden=true;
+  $('#fLogin').hidden=sign||reset;$('#fSign').hidden=!sign;$('#fReset').hidden=!reset;
   (reset?$('#rId'):sign?$('#sName'):$('#lId')).focus({preventScroll:true});
 }
 $('#tLogin').onclick=()=>authTab('login');$('#tSign').onclick=()=>authTab('sign');
 $$('[data-go=sign]').forEach(b=>b.onclick=()=>authTab('sign'));
 $$('[data-go=login]').forEach(b=>b.onclick=()=>authTab('login'));
 $$('[data-eye]').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.eye);const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'});
-$('#forgot').onclick=()=>{$('#rId').value=$('#lId').value;$('#rErr').textContent='';authTab('reset')};
-
-$('#soB').onclick=()=>{
-  const uid=$('#so').dataset.uid,U=users(),u=U[uid];if(!u)return;
-  delete U[uid];store.set('gec.users',U);store.del('gec.p.'+uid);
-  const F=store.get('gec.fails',{});delete F[uid];store.set('gec.fails',F);
-  $('#fReset').reset();authTab('sign');$('#sName').value=u.name;$('#sMail').value=u.email;$('#sUser').value=uid;liveRules();$('#sPw').focus();
-  toast('Old account removed. Choose a new password to sign up again.');
-};
-$('#fReset').onsubmit=async e=>{
-  e.preventDefault();$('#rErr').textContent='';
-  const id=$('#rId').value.trim(),key=normKey($('#rKey').value),pw=$('#rPw').value,pw2=$('#rPw2').value;
-  if(!id)return bad($('#rId'),'Enter your login ID or email.','#rErr');
-  {const k0=findUser(id),u0=k0&&users()[k0];if(u0&&!u0.rhash){$('#so').hidden=false;$('#so').dataset.uid=k0;return}}
-  if(key.length!==16)return bad($('#rKey'),'A recovery key has 16 letters and numbers, like K7QM-2XWD-9RFA-P3HT.','#rErr');
-  if(!crypto.subtle){$('#rErr').textContent='This browser can\'t check keys securely here. Open the site over https.';return}
-  const uid=findUser(id),U=users(),u=uid&&U[uid];
-  const r=pwRules(pw,uid||id.toLowerCase());
-  if(!r.len||!r.let||!r.num)return bad($('#rPw'),'New password needs 8+ characters with a letter and a number.','#rErr');
-  if(!r.uid)return bad($('#rPw'),'New password must not contain your login ID.','#rErr');
-  if(pw!==pw2)return bad($('#rPw2'),'The two passwords don\'t match.','#rErr');
-  const lk='reset:'+id.toLowerCase(),F=store.get('gec.fails',{}),f=F[lk]||{n:0,until:0};
-  if(f.until>Date.now()){$('#rErr').textContent=`Too many wrong attempts. Try again in ${Math.ceil((f.until-Date.now())/1000)} seconds.`;return}
-  $('#rBtn').disabled=true;$('#rBtn').textContent='Checking…';
-  // hash even for unknown IDs so the response time doesn't reveal which IDs exist
-  const h=await derive(key,u?unb64(u.rsalt):new Uint8Array(16),ITER);
-  if(!(u&&same(h,u.rhash))){
-    $('#rBtn').disabled=false;$('#rBtn').textContent='Reset password';
-    f.n++;if(f.n>=5){f.until=Date.now()+60000;f.n=0}F[lk]=f;store.set('gec.fails',F);
-    return bad($('#rKey'),f.until>Date.now()?'Too many wrong attempts. Reset is paused for 60 seconds.':`Login ID or recovery key is wrong. ${5-f.n} ${5-f.n===1?'try':'tries'} left before a 60-second pause.`,'#rErr');
-  }
-  const salt=crypto.getRandomValues(new Uint8Array(16)),nk=newKey();
-  U[uid]={...u,salt:b64(salt),hash:await derive(pw,salt,ITER),iter:ITER,...await keyFields(nk)};
-  store.set('gec.users',U);delete F[lk];delete F[uid];store.set('gec.fails',F);
-  $('#rBtn').disabled=false;$('#rBtn').textContent='Reset password';$('#fReset').reset();
-  showKey(nk,'Password reset','Your old recovery key no longer works. Here is your new one:',()=>{startSession(uid,true);toast('Signed in with your new password')});
-};
+$('#forgot').onclick=()=>{$('#rId').value=$('#lId').value;$('#rErr').textContent='';$('#rOk').hidden=true;authTab('reset')};
 
 function liveRules(){
   const pw=$('#sPw').value,r=pwRules(pw,$('#sUser').value.trim());
@@ -470,63 +419,94 @@ $('#sPw').oninput=liveRules;$('#sUser').addEventListener('input',liveRules);
 
 function bad(el,msg,errEl){el.setAttribute('aria-invalid','true');el.focus();$(errEl).textContent=msg;return false}
 $$('#auth input').forEach(i=>i.addEventListener('input',()=>i.removeAttribute('aria-invalid')));
+const setBusy=(b,on,label)=>{b.disabled=on;b.textContent=label};
+function needApi(errEl){if(api)return true;$(errEl).textContent=API_FAIL?'Sign-in isn\'t available in this preview. Use the live site, varunsai12341.github.io/gate-ec-hub-v2.':'Still connecting to the login server. Try again in a moment.';return false}
 
 $('#fSign').onsubmit=async e=>{
   e.preventDefault();$('#sErr').textContent='';
   const name=$('#sName').value.trim(),uid=$('#sUser').value.trim().toLowerCase(),mail=$('#sMail').value.trim().toLowerCase(),pw=$('#sPw').value,pw2=$('#sPw2').value;
-  const U=users();
   if(name.length<2)return bad($('#sName'),'Enter your name.','#sErr');
-  if(!/^[a-z0-9_.]{3,20}$/.test(uid))return bad($('#sUser'),'Login ID must be 3–20 letters, digits, dots or underscores.','#sErr');
-  if(U[uid])return bad($('#sUser'),'That login ID is taken. Try another.','#sErr');
+  if(!ID_RE.test(uid))return bad($('#sUser'),'Login ID must be 3–20 letters, digits, dots or underscores.','#sErr');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail))return bad($('#sMail'),'Enter a valid email address.','#sErr');
-  if(Object.values(U).some(u=>u.email===mail))return bad($('#sMail'),'An account with this email already exists. Log in instead.','#sErr');
   const r=pwRules(pw,uid);
   if(!r.len||!r.let||!r.num)return bad($('#sPw'),'Password needs 8+ characters with a letter and a number.','#sErr');
   if(!r.uid)return bad($('#sPw'),'Password must not contain your login ID.','#sErr');
   if(pw!==pw2)return bad($('#sPw2'),'The two passwords don\'t match.','#sErr');
-  if(!crypto.subtle){$('#sErr').textContent='This browser can\'t hash passwords securely here. Open the site over https.';return}
-  $('#sBtn').disabled=true;$('#sBtn').textContent='Creating account…';
-  const salt=crypto.getRandomValues(new Uint8Array(16));
-  const hash=await derive(pw,salt,ITER);
-  const rk=newKey();
-  U[uid]={name,email:mail,salt:b64(salt),hash,iter:ITER,joined:iso(today()),...await keyFields(rk)};
-  store.set('gec.users',U);
-  $('#sBtn').disabled=false;$('#sBtn').textContent='Create account';
-  $('#fSign').reset();liveRules();
-  showKey(rk,'Save your recovery key','Your account is ready. If you ever forget your password, you\'ll need this key to reset it:',()=>{startSession(uid,true);toast('Account created. Welcome, '+name.split(' ')[0]+'!')});
+  if(!needApi('#sErr'))return;
+  setBusy($('#sBtn'),true,'Creating account…');busy=true;
+  try{
+    if(await api.idTaken(uid)){bad($('#sUser'),ERR['id-taken'],'#sErr');return}
+    const out=await api.signUp({name,username:uid,email:mail,password:pw});
+    CUR=CUR||{uid:out.uid,email:out.email};PROF=out.prof;
+    $('#fSign').reset();liveRules();busy=false;
+    await enter(true);toast('Account created. Welcome, '+name.split(' ')[0]+'!');
+  }catch(err){
+    const c=err?.code;
+    bad(c==='id-taken'?$('#sUser'):(c==='auth/email-already-in-use'||c==='auth/invalid-email')?$('#sMail'):$('#sPw'),errMsg(err),'#sErr');
+  }finally{busy=false;setBusy($('#sBtn'),false,'Create account')}
 };
 
 $('#fLogin').onsubmit=async e=>{
   e.preventDefault();$('#lErr').textContent='';
-  const id=$('#lId').value.trim(),pw=$('#lPw').value;
+  const id=$('#lId').value.trim().toLowerCase(),pw=$('#lPw').value;
   if(!id)return bad($('#lId'),'Enter your login ID or email.','#lErr');
   if(!pw)return bad($('#lPw'),'Enter your password.','#lErr');
-  if(!crypto.subtle){$('#lErr').textContent='This browser can\'t check passwords securely here. Open the site over https.';return}
-  const key=id.toLowerCase(),F=store.get('gec.fails',{}),f=F[key]||{n:0,until:0};
-  if(f.until>Date.now()){$('#lErr').textContent=`Too many wrong attempts. Try again in ${Math.ceil((f.until-Date.now())/1000)} seconds.`;return}
-  $('#lBtn').disabled=true;$('#lBtn').textContent='Checking…';
-  const uid=findUser(id),U=users(),u=uid&&U[uid];
-  // hash even for unknown IDs so the response time doesn't reveal which IDs exist
-  const h=await derive(pw,u?unb64(u.salt):new Uint8Array(16),u?u.iter:ITER);
-  $('#lBtn').disabled=false;$('#lBtn').textContent='Log in';
-  if(u&&same(h,u.hash)){delete F[key];store.set('gec.fails',F);$('#lPw').value='';startSession(uid,$('#lKeep').checked);toast('Signed in as '+uid);return}
-  f.n++;if(f.n>=5){f.until=Date.now()+60000;f.n=0}F[key]=f;store.set('gec.fails',F);
-  $('#lPw').value='';
-  bad($('#lPw'),f.until>Date.now()?'Too many wrong attempts. Login is paused for 60 seconds.':`Login ID or password is wrong. ${5-f.n} ${5-f.n===1?'try':'tries'} left before a 60-second pause.`,'#lErr');
+  if(!needApi('#lErr'))return;
+  setBusy($('#lBtn'),true,'Checking…');
+  try{
+    const email=id.includes('@')?id:(ID_RE.test(id)?await api.emailFor(id):null);
+    if(!email)throw{code:'auth/invalid-credential'};
+    await api.signIn(email,pw,$('#lKeep').checked);
+    $('#lPw').value='';
+  }catch(err){$('#lPw').value='';bad($('#lPw'),errMsg(err),'#lErr')}
+  finally{setBusy($('#lBtn'),false,'Log in')}
+};
+
+$('#fReset').onsubmit=async e=>{
+  e.preventDefault();$('#rErr').textContent='';$('#rOk').hidden=true;
+  const id=$('#rId').value.trim().toLowerCase();
+  if(!id)return bad($('#rId'),'Enter your login ID or email.','#rErr');
+  if(!needApi('#rErr'))return;
+  setBusy($('#rBtn'),true,'Sending…');
+  try{
+    const email=id.includes('@')?id:(ID_RE.test(id)?await api.emailFor(id):null);
+    if(email)await api.reset(email);
+    $('#rOk').hidden=false;   // same message either way, so nobody can test which accounts exist
+  }catch(err){
+    if(err?.code==='auth/user-not-found')$('#rOk').hidden=false;
+    else if(err?.code==='auth/invalid-email')bad($('#rId'),'Enter a valid login ID or email.','#rErr');
+    else $('#rErr').textContent=errMsg(err);
+  }finally{setBusy($('#rBtn'),false,'Send reset link')}
 };
 
 /* ---------- session ---------- */
-let ME=null,P=null;
-function startSession(uid,keep){
-  const exp=Date.now()+(keep?30:0.5)*864e5;
-  sess.set({u:uid,exp},keep);
-  if(location.hash==='#dashboard')route();else location.hash='#dashboard';
+function onUser(u){
+  CUR=u;AUTH_READY=true;
+  if(busy)return;            // sign-up finishes and enters the app itself
+  if(u)enter(false);else{ME=null;PROF=null;P=null;route()}
 }
-function current(){const s=sess.get();if(!s||s.exp<Date.now()){sess.clear();return null}const U=users();return U[s.u]?s.u:null}
-function signOut(){sess.clear();ME=null;P=null;authTab('login');$('#lErr').textContent='';if(location.hash==='#home')route();else location.hash='#home';toast('Signed out')}
+async function enter(fresh){
+  ME=CUR.uid;EMAIL=CUR.email||'';
+  if(!fresh||!PROF){
+    try{PROF=await api.profile(ME,EMAIL)}
+    catch(e){toast('Couldn\'t load your progress. Check your connection and reload.');PROF={name:EMAIL.split('@')[0]||'there',username:'',joined:iso(today()),progress:newProgress()}}
+  }
+  P=PROF.progress||newProgress();P.done||={};P.saved||={};P.plan??=null;P.last??=null;
+  const h=location.hash.slice(1);
+  if(!h||['home','login','signup','weightage','features','credits'].includes(h))location.hash='#dashboard';else route();
+}
+let sv=null;
+const flush=()=>{if(!sv)return Promise.resolve();clearTimeout(sv);sv=null;return api.saveProgress(ME,P).catch(()=>toast('Couldn\'t save your progress. Check your connection.'))};
+const saveP=()=>{clearTimeout(sv);sv=setTimeout(flush,700)};
+addEventListener('pagehide',()=>{if(ME)flush()});
+async function signOut(){
+  await flush();
+  try{await api.signOut()}catch(e){}
+  authTab('login');$('#lErr').textContent='';
+  if(location.hash!=='#home')location.hash='#home';
+  toast('Signed out');
+}
 $('#out1').onclick=signOut;
-const pKey=()=>'gec.p.'+ME;
-const saveP=()=>store.set(pKey(),P);
 
 /* ---------- data ---------- */
 let D=null,S={},T={},BYT={};
@@ -556,7 +536,7 @@ function vDash(){
   let next=(cur?cur.items:[]).filter(k=>!P.done[k]);
   if(!next.length)next=plan.weeks.flatMap(w=>w.items).filter(k=>!P.done[k]);
   next=next.slice(0,6);
-  const first=U0().name.split(' ')[0];
+  const first=PROF.name.split(' ')[0];
   V.innerHTML=`
   <div class="band">
     <h1 style="font-size:clamp(30px,4vw,44px)">${greet()}, ${esc(first)}</h1>
@@ -571,7 +551,6 @@ function vDash(){
   </div>
   <div class="grid2">
     <section class="sec"><h2>${cur&&P.plan?`Up next, week ${cur.n} of your plan`:'Up next'}</h2>
-      ${U0().rhash?'':`<p class="empty" style="padding:14px;margin-bottom:14px">You don't have a recovery key, so a forgotten password can't be reset. <a href="#account">Create one in Account</a>.</p>`}
       ${P.plan?'':`<p class="muted">No plan yet, so these follow the highest-weightage subjects. <a href="#planner">Set up your planner</a> to fit your hours.</p>`}
       ${next.length?`<ul class="tl">${next.map(k=>topicRow(k)).join('')}</ul>`:`<div class="empty">Everything in your plan is done. Revise with the library, or add subjects in the planner.</div>`}
     </section>
@@ -693,11 +672,10 @@ function vLibrary(){
 }
 
 /* account */
-const U0=()=>users()[ME];
 function vAccount(){
-  const u=U0(),done=Object.keys(P.done).length,sv=Object.keys(P.saved).length;
+  const u=PROF,done=Object.keys(P.done).length,sv2=Object.keys(P.saved).length,j=parseD(u.joined);
   V.innerHTML=`<h1>Account</h1>
-  <div class="band"><div class="kpis"><div><b style="font-size:32px">${esc(u.name)}</b>Login ID: ${esc(ME)}</div><div><b style="font-size:32px">${esc(u.email)}</b>Email</div><div><b style="font-size:32px">${fmt(parseD(u.joined))} ${parseD(u.joined).getFullYear()}</b>Joined</div><div><b style="font-size:32px">${done}</b>topics done</div><div><b style="font-size:32px">${sv}</b>saved resources</div></div></div>
+  <div class="band"><div class="kpis"><div><b style="font-size:32px">${esc(u.name)}</b>Login ID: ${esc(u.username||'not set')}</div><div><b style="font-size:32px;overflow-wrap:anywhere">${esc(EMAIL)}</b>Email</div><div><b style="font-size:32px">${fmt(j)} ${j.getFullYear()}</b>Joined</div><div><b style="font-size:32px">${done}</b>topics done</div><div><b style="font-size:32px">${sv2}</b>saved resources</div></div></div>
   <div class="grid2">
    <section class="sec"><h2>Change password</h2>
     <form id="cp" class="form2" novalidate>
@@ -705,37 +683,33 @@ function vAccount(){
      <label class="fld"><span>New password</span><input id="c1" type="password" autocomplete="new-password"><span class="hint">8+ characters with a letter and a number</span></label>
      <label class="fld"><span>Confirm new password</span><input id="c2" type="password" autocomplete="new-password"></label>
      <button class="btn red" type="submit" id="cpb">Change password</button><p class="err" id="cpe" role="alert"></p></form>
-   </section>
-   <section class="sec"><h2>Recovery key</h2>
-    <p class="muted">${u.rhash?`You created your current key on ${fmt(parseD(u.rdate))} ${parseD(u.rdate).getFullYear()}. Lost it? Make a new one here; the old key stops working.`:'You don\'t have a recovery key yet. Without one, a forgotten password can\'t be reset.'}</p>
-    <form id="rk" class="form2" novalidate>
-     <label class="fld"><span>Current password</span><input id="rk0" type="password" autocomplete="current-password"></label>
-     <button class="btn" type="submit" id="rkb">Create a new recovery key</button><p class="err" id="rke" role="alert"></p></form>
+    <p class="muted" style="font-size:14px">Forgot your current password? Sign out and use "Forgot password?" to get a reset link by email.</p>
    </section>
    <section class="sec"><h2>Your data</h2>
-    <p class="muted">Your account and progress are saved in this browser. Copy your progress to keep a backup.</p>
+    <p class="muted">Your progress is saved to your account, so it's the same on every device you log in from. Copy it to keep a backup.</p>
     <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="cpy">Copy progress</button><button class="btn" type="button" id="out2">Sign out</button></p>
-    <div class="danger"><h3 style="margin-bottom:6px">Delete account</h3><p class="muted" style="font-size:14px">This removes your login and all progress from this browser. Type your login ID to confirm.</p>
-     <div style="display:flex;gap:10px;flex-wrap:wrap"><input class="inp" id="delId" placeholder="${esc(ME)}" style="flex:1 1 180px;width:auto"><button class="btn red" type="button" id="delB">Delete account</button></div><p class="err" id="dele"></p></div>
+    <div class="danger"><h3 style="margin-bottom:6px">Delete account</h3><p class="muted" style="font-size:14px">This permanently deletes your login, frees your login ID and email, and erases all your progress. Enter your password to confirm.</p>
+     <div style="display:flex;gap:10px;flex-wrap:wrap"><input class="inp" id="delPw" type="password" autocomplete="current-password" placeholder="Your password" style="flex:1 1 180px;width:auto"><button class="btn red" type="button" id="delB">Delete account</button></div><p class="err" id="dele" role="alert"></p></div>
    </section>
   </div>`;
   $('#out2').onclick=signOut;
-  $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({user:ME,progress:P},null,1));toast('Progress copied')}catch(e){toast('Copy was blocked by the browser')}};
-  $('#delB').onclick=()=>{if($('#delId').value.trim().toLowerCase()!==ME){$('#dele').textContent='Type your login ID exactly to delete.';return}
-    const U=users();delete U[ME];store.set('gec.users',U);store.del(pKey());signOut();toast('Account deleted')};
-  $('#rk').onsubmit=async e=>{e.preventDefault();$('#rke').textContent='';
-    const u=U0();if(!same(await derive($('#rk0').value,unb64(u.salt),u.iter),u.hash))return bad($('#rk0'),'Current password is wrong.','#rke');
-    const nk=newKey(),U=users();U[ME]={...U[ME],...await keyFields(nk)};store.set('gec.users',U);$('#rk').reset();
-    showKey(nk,'Your new recovery key','Your old key no longer works. Save this one:',()=>vAccount())};
+  $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({user:u.username||EMAIL,progress:P},null,1));toast('Progress copied')}catch(e){toast('Copy was blocked by the browser')}};
+  $('#delB').onclick=async()=>{$('#dele').textContent='';const pw=$('#delPw').value;
+    if(!pw)return bad($('#delPw'),'Enter your password to delete your account.','#dele');
+    setBusy($('#delB'),true,'Deleting…');
+    try{clearTimeout(sv);sv=null;await api.deleteAccount(pw,u.username);if(location.hash!=='#home')location.hash='#home';toast('Account deleted')}
+    catch(err){bad($('#delPw'),isWrong(err)?'That password is wrong.':errMsg(err),'#dele')}
+    finally{setBusy($('#delB'),false,'Delete account')}};
   $('#cp').onsubmit=async e=>{e.preventDefault();$('#cpe').textContent='';
-    const u=U0(),a=$('#c0').value,b=$('#c1').value,c=$('#c2').value;
-    const h=await derive(a,unb64(u.salt),u.iter);
-    if(!same(h,u.hash))return bad($('#c0'),'Current password is wrong.','#cpe');
-    const r=pwRules(b,ME);if(!r.len||!r.let||!r.num)return bad($('#c1'),'New password needs 8+ characters with a letter and a number.','#cpe');
+    const a=$('#c0').value,b=$('#c1').value,c=$('#c2').value;
+    if(!a)return bad($('#c0'),'Enter your current password.','#cpe');
+    const r=pwRules(b,u.username);if(!r.len||!r.let||!r.num)return bad($('#c1'),'New password needs 8+ characters with a letter and a number.','#cpe');
     if(!r.uid)return bad($('#c1'),'New password must not contain your login ID.','#cpe');
     if(b!==c)return bad($('#c2'),'The new passwords don\'t match.','#cpe');
-    const salt=crypto.getRandomValues(new Uint8Array(16));const U=users();
-    U[ME]={...U[ME],salt:b64(salt),hash:await derive(b,salt,ITER),iter:ITER};store.set('gec.users',U);$('#cp').reset();toast('Password changed')};
+    setBusy($('#cpb'),true,'Changing…');
+    try{await api.changePw(a,b);$('#cp').reset();toast('Password changed')}
+    catch(err){bad($('#c0'),isWrong(err)?'Current password is wrong.':errMsg(err),'#cpe')}
+    finally{setBusy($('#cpb'),false,'Change password')}};
 }
 
 /* ---------- shared clicks in app ---------- */
@@ -777,21 +751,18 @@ document.addEventListener('keydown',e=>{if(!ME)return;if(e.key==='Escape'&&!$('#
 /* ---------- router ---------- */
 function route(){
   const h=location.hash.slice(1)||'home';
-  ME=current();
   if(!ME){
     $('#app').hidden=true;$('#pub').hidden=false;document.title='GATE EC Hub';
     if(['login','signup'].includes(h)||!['home','weightage','features','credits'].includes(h)){
       authTab(h==='signup'?'sign':'login');
-      if(!['home','login','signup'].includes(h))$('#lErr').textContent='Log in to open that page.';
+      if(AUTH_READY&&!['home','login','signup'].includes(h))$('#lErr').textContent='Log in to open that page.';
       $('#auth').scrollIntoView({block:'center'});
     }
     return;
   }
-  if(!D){V.innerHTML='<p class="muted">Loading subjects…</p>';}
-  P=store.get(pKey(),null)||{done:{},saved:{},plan:null,last:null};P.done||={};P.saved||={};
   $('#pub').hidden=true;$('#app').hidden=false;
-  const u=U0();$('#meName').textContent=u.name;$('#meId').textContent=ME;
-  if(!D)return;
+  $('#meName').textContent=PROF.name;$('#meId').textContent=PROF.username||EMAIL;
+  if(!D){V.innerHTML='<p class="muted">Loading subjects…</p>';return}
   const keep=!!openTopic;
   const view=h.startsWith('subject-')?'subjects':h;
   $$('.side a.nv').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
@@ -807,6 +778,7 @@ addEventListener('hashchange',route);
 /* ---------- load data ---------- */
 (async()=>{
   route();
+  loadApi().then(a=>{api=a;api.onUser(onUser)}).catch(()=>{API_FAIL=true;$('#authNote').hidden=false});
   try{
     const res=await fetch('data.json');if(!res.ok)throw new Error(res.status);
     D=await res.json();
