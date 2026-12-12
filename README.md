@@ -29,8 +29,8 @@ Everything is worked out from the topics a person has ticked, so it needs no ext
 | Piece | Rule |
 | --- | --- |
 | XP | 100 XP per study hour of each cleared topic, plus 50 XP for every day with at least one cleared topic |
-| Levels | Level L starts at 75 x L x (L - 1) XP, so each level needs 150 x L more. All 400 topics is about level 26 |
-| Ranks | Wire (1), Resistor (3), Capacitor (5), Diode (8), Transistor (11), Op-amp (14), Flip-flop (17), ALU (20), Microprocessor (23), GATE Ready (26) |
+| Levels | Level L starts at 75 x L x (L - 1) XP, so each level needs 150 x L more. All 400 topics is about level 27 |
+| Titles | A new title every level: 1 Wire, 2 Solder Joint, 3 Resistor, 4 Capacitor, 5 Inductor, 6 Diode, 7 Zener Diode, 8 LED, 9 BJT, 10 MOSFET, 11 CMOS Inverter, 12 Logic Gate, 13 Op-amp, 14 Comparator, 15 Flip-flop, 16 Counter, 17 Multiplexer, 18 Oscillator, 19 Active Filter, 20 PLL, 21 ADC, 22 ALU, 23 Microprocessor, 24 Transceiver, 25 SoC, 26 Chip Architect, 27 GATE Ready; beyond that, GATE Legend |
 | Streak | Consecutive days with a cleared topic, counting today or yesterday |
 | Today's mission | The shortest of the next few unfinished topics in the plan; one topic a day keeps the streak |
 | Bosses | Each subject's HP is the share of its topics not yet cleared |

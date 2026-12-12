@@ -230,7 +230,7 @@ main.pg{padding:clamp(20px,3.5vw,40px) clamp(16px,3.5vw,44px) 60px;max-width:124
   <div class="wrap">
     <h2>How the game works</h2>
     <div class="feat">
-      <div><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><h3>XP for every topic</h3><p>Each topic is worth 100 XP per study hour, plus 50 XP for every day you show up. Climb ten ranks, from Wire to GATE Ready.</p></div>
+      <div><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><h3>XP for every topic</h3><p>Each topic is worth 100 XP per study hour, plus 50 XP for every day you show up. Every level brings a new title, from Wire at level 1 to GATE Ready at level 27.</p></div>
       <div><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18l1-11-5 4-5-7-5 7-5-4z"/></svg><h3>Subjects are bosses</h3><p>Every subject has an HP bar. Clearing its topics drains it until the boss is down for good, and each topic's lectures, notes and practice are one tap away.</p></div>
       <div><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 .5 2 1.5 3 3 3-1-3-1-6 0-8z"/></svg><h3>Streaks, missions, badges</h3><p>Clear one topic a day to grow your streak. Today's mission always hands you the shortest next topic, so even a lazy day counts. Sixteen badges to unlock.</p></div>
     </div>
@@ -635,11 +635,13 @@ let D=null,S={},T={},BYT={};
 const prog=sid=>{const s=S[sid];let d=0,n=0;s.ch.forEach(c=>c[1].forEach(t=>{n++;if(P.done[sid+'/'+t[0]])d++}));return{d,n,p:n?d/n:0}};
 
 /* ---------- game layer: XP, levels, ranks, streaks, badges (all worked out from your ticked topics) ---------- */
-const RANKS=[[1,'Wire'],[3,'Resistor'],[5,'Capacitor'],[8,'Diode'],[11,'Transistor'],[14,'Op-amp'],[17,'Flip-flop'],[20,'ALU'],[23,'Microprocessor'],[26,'GATE Ready']];
+// one title per level, simplest part first; clearing all 400 topics lands around level 27
+const TITLES=['Wire','Solder Joint','Resistor','Capacitor','Inductor','Diode','Zener Diode','LED','BJT','MOSFET','CMOS Inverter','Logic Gate','Op-amp','Comparator','Flip-flop','Counter','Multiplexer','Oscillator','Active Filter','PLL','ADC','ALU','Microprocessor','Transceiver','SoC','Chip Architect','GATE Ready'];
+const titleOf=L=>TITLES[L-1]||'GATE Legend'+(L>TITLES.length+1?' '+(L-TITLES.length):'');
 const xpOf=k=>Math.round(T[k].h*100);
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const dayOf=ts=>iso(new Date(ts));
-function lvl(xp){let L=1;while(75*L*(L+1)<=xp)L++;return{L,cur:xp-75*L*(L-1),need:150*L,rank:RANKS.filter(r=>r[0]<=L).pop()[1],next:RANKS.find(r=>r[0]>L)}}
+function lvl(xp){let L=1;while(75*L*(L+1)<=xp)L++;return{L,cur:xp-75*L*(L-1),need:150*L,rank:titleOf(L),next:titleOf(L+1)}}
 function stats(){
   const ks=Object.keys(P.done).filter(k=>T[k]);
   const days=[...new Set(ks.map(k=>dayOf(P.done[k])))].sort(),set=new Set(days);
@@ -717,7 +719,7 @@ function vDash(){
   <div class="band">
     <div class="hudtop">
       <div><p class="muted" style="margin:0">${greet()}, ${esc(first)}</p><h1 style="margin:2px 0 0;font-size:clamp(32px,4.4vw,48px)">${esc(v.rank)} · Level ${v.L}</h1></div>
-      <div><div class="xpb big"><i style="width:${v.cur/v.need*100}%"></i></div><small>${v.cur} / ${v.need} XP to level ${v.L+1}${v.next?` · ${v.next[1]} at level ${v.next[0]}`:''}</small></div>
+      <div><div class="xpb big"><i style="width:${v.cur/v.need*100}%"></i></div><small>${v.cur} / ${v.need} XP to level ${v.L+1}: ${esc(v.next)}</small></div>
     </div>
     <div class="kpis" style="margin-top:14px">
       <div class="fl ${st.streak?'':'cold'}"><b>${icon('flame')}${st.streak}</b>day streak${st.best>st.streak?`, best ${st.best}`:''}</div>
