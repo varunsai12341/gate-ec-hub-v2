@@ -8,17 +8,19 @@ the TAs picked for each topic, and plan their weeks up to the exam.
 
 ## What's on the site
 
-| Part | What it does |
-| --- | --- |
-| Home page | Subject weightage, what you get after signing in, and the TAs who wrote each guide |
-| Sign up / Log in | Create an account with a login ID, email and password, then log in with the login ID or email |
-| Dashboard | Days to exam day, topics and hours done, the next topics to study, and progress per subject drawn as a circuit |
-| Subjects | Chapters and topics for each subject, with checkboxes, study hours and the linked resources |
-| Planner | Packs topics into weeks from your start date, hours per week and subject order, and says whether you finish before exam day |
-| Library | All 579 resources, with search, filters by type and subject, and a Saved list |
-| Account | Change password, copy your progress as a backup, sign out, delete the account |
+The site opens straight on the subjects and resources. Anyone can browse; logging in adds progress and the game.
 
-Press `/` anywhere after signing in to search topics and resources.
+| Tab | Guests | Signed in |
+| --- | --- | --- |
+| Dashboard | n/a | Level, XP, streak, today's mission, syllabus circuit, boss board, badges |
+| Subjects | All subjects, chapters, topics and each topic's resources | Same, plus ticking topics and boss HP |
+| Planner | Try a week-by-week plan (not saved) | Plan is saved to the account |
+| Library | All 579 resources with search and filters | Same, plus a Saved list |
+| About | Subject weightage, how the game works, guide authors | Same |
+| Log in / Account | Log in, create an account, reset a password | Change password, copy or restore progress, delete account |
+
+Ticking a topic or starring a resource as a guest points to the Log in tab. Press `/` anywhere to search topics and
+resources.
 
 ## The game layer
 
