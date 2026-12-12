@@ -132,6 +132,10 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}[hidden]{display:none!i
         <label class="fld"><span>Confirm new password</span><input id="rPw2" type="password" autocomplete="new-password"></label>
         <button class="btn red" type="submit" id="rBtn">Reset password</button>
         <p class="err" id="rErr" role="alert"></p>
+        <div id="so" hidden style="border:2px solid var(--red);border-radius:8px;padding:14px;margin-top:6px">
+          <p style="margin:0 0 10px;font-size:14px">This account was made before recovery keys existed, so its password can't be reset. You can remove it from this browser and sign up again with the same email. Its saved progress will be deleted.</p>
+          <button class="btn sm red" type="button" id="soB">Remove old account and sign up again</button>
+        </div>
         <p class="note">Lost your recovery key too? Passwords are stored only as scrambled hashes, so nobody can look yours up. You'll need to create a new account.</p>
         <p class="note" style="margin-top:6px"><button type="button" class="linkbtn" data-go="login">Back to log in</button></p>
       </form>
@@ -412,7 +416,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;c
 function authTab(which){
   const sign=which==='sign',reset=which==='reset';
   $('#tLogin').setAttribute('aria-selected',!sign&&!reset);$('#tSign').setAttribute('aria-selected',sign);
-  $('#fLogin').hidden=sign||reset;$('#fSign').hidden=!sign;$('#fReset').hidden=!reset;
+  $('#fLogin').hidden=sign||reset;$('#fSign').hidden=!sign;$('#fReset').hidden=!reset;$('#so').hidden=true;
   (reset?$('#rId'):sign?$('#sName'):$('#lId')).focus({preventScroll:true});
 }
 $('#tLogin').onclick=()=>authTab('login');$('#tSign').onclick=()=>authTab('sign');
@@ -421,14 +425,21 @@ $$('[data-go=login]').forEach(b=>b.onclick=()=>authTab('login'));
 $$('[data-eye]').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.eye);const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'});
 $('#forgot').onclick=()=>{$('#rId').value=$('#lId').value;$('#rErr').textContent='';authTab('reset')};
 
+$('#soB').onclick=()=>{
+  const uid=$('#so').dataset.uid,U=users(),u=U[uid];if(!u)return;
+  delete U[uid];store.set('gec.users',U);store.del('gec.p.'+uid);
+  const F=store.get('gec.fails',{});delete F[uid];store.set('gec.fails',F);
+  $('#fReset').reset();authTab('sign');$('#sName').value=u.name;$('#sMail').value=u.email;$('#sUser').value=uid;liveRules();$('#sPw').focus();
+  toast('Old account removed. Choose a new password to sign up again.');
+};
 $('#fReset').onsubmit=async e=>{
   e.preventDefault();$('#rErr').textContent='';
   const id=$('#rId').value.trim(),key=normKey($('#rKey').value),pw=$('#rPw').value,pw2=$('#rPw2').value;
   if(!id)return bad($('#rId'),'Enter your login ID or email.','#rErr');
+  {const k0=findUser(id),u0=k0&&users()[k0];if(u0&&!u0.rhash){$('#so').hidden=false;$('#so').dataset.uid=k0;return}}
   if(key.length!==16)return bad($('#rKey'),'A recovery key has 16 letters and numbers, like K7QM-2XWD-9RFA-P3HT.','#rErr');
   if(!crypto.subtle){$('#rErr').textContent='This browser can\'t check keys securely here. Open the site over https.';return}
   const uid=findUser(id),U=users(),u=uid&&U[uid];
-  if(u&&!u.rhash){$('#rErr').textContent='This account has no recovery key, so its password can\'t be reset. Create a new account instead.';return}
   const r=pwRules(pw,uid||id.toLowerCase());
   if(!r.len||!r.let||!r.num)return bad($('#rPw'),'New password needs 8+ characters with a letter and a number.','#rErr');
   if(!r.uid)return bad($('#rPw'),'New password must not contain your login ID.','#rErr');
