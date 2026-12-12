@@ -26,6 +26,10 @@ Press `/` anywhere after signing in to search topics and resources.
 - Passwords are never stored. The site keeps a salted PBKDF2-SHA256 hash (210,000 rounds) and checks the password
   against it at login.
 - After 5 wrong passwords, login for that ID pauses for 60 seconds.
+- **Forgot password:** at sign-up, each account gets a one-time recovery key (like `K7QM-2XWD-9RFA-P3HT`), stored only
+  as a hash. "Forgot password?" on the login form resets the password using the login ID and that key. Each reset issues
+  a new key, and a lost key can be replaced from the Account page while signed in. Without the key, a password can't be
+  recovered.
 - "Keep me signed in" keeps you logged in for 30 days. Without it, you're signed out when the tab closes.
 
 **Limitation:** accounts and progress are stored in the visitor's own browser (localStorage). An account made on one

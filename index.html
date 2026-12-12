@@ -106,7 +106,6 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}[hidden]{display:none!i
         <div class="row2"><label><input type="checkbox" id="lKeep" checked>Keep me signed in</label><button type="button" class="linkbtn" id="forgot">Forgot password?</button></div>
         <button class="btn red" type="submit" id="lBtn">Log in</button>
         <p class="err" id="lErr" role="alert"></p>
-        <p class="note" id="forgotNote" hidden>Passwords are stored only as salted hashes, so nobody can read them back. If you've forgotten yours, create a new account. Your old progress stays tied to the old login ID.</p>
         <p class="note">New here? <button type="button" class="linkbtn" data-go="sign">Create an account</button>, it takes a minute.</p>
       </form>
 
@@ -122,6 +121,19 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}[hidden]{display:none!i
         <button class="btn red" type="submit" id="sBtn">Create account</button>
         <p class="err" id="sErr" role="alert"></p>
         <p class="note">Accounts and progress are saved in this browser only.</p>
+      </form>
+
+      <form id="fReset" novalidate hidden>
+        <h3 style="font-size:26px;margin-bottom:4px">Reset your password</h3>
+        <p class="hint" style="margin:0 0 16px">Use the recovery key you saved when you created your account.</p>
+        <label class="fld"><span>Login ID</span><input id="rId" autocomplete="username" placeholder="Username or email"></label>
+        <label class="fld"><span>Recovery key</span><input id="rKey" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase;letter-spacing:.06em"></label>
+        <label class="fld"><span>New password</span><span class="pw"><input id="rPw" type="password" autocomplete="new-password"><button type="button" data-eye="rPw">Show</button></span><span class="hint">8+ characters with a letter and a number</span></label>
+        <label class="fld"><span>Confirm new password</span><input id="rPw2" type="password" autocomplete="new-password"></label>
+        <button class="btn red" type="submit" id="rBtn">Reset password</button>
+        <p class="err" id="rErr" role="alert"></p>
+        <p class="note">Lost your recovery key too? Passwords are stored only as scrambled hashes, so nobody can look yours up. You'll need to create a new account.</p>
+        <p class="note" style="margin-top:6px"><button type="button" class="linkbtn" data-go="login">Back to log in</button></p>
       </form>
     </div>
   </div>
@@ -249,6 +261,21 @@ main.pg{padding:clamp(20px,3.5vw,40px) clamp(16px,3.5vw,44px) 60px;max-width:124
 </div>
 </div>
 
+<div id="keyDlg" hidden>
+<style>
+#keyDlg{position:fixed;inset:0;background:rgb(5 10 40/.6);z-index:55;display:grid;place-items:center;padding:16px}
+#keyDlg .card{width:min(520px,100%);background:var(--bg);color:var(--ink);border-radius:10px;padding:clamp(20px,4vw,32px);box-shadow:0 20px 60px rgb(0 0 0/.4)}
+#keyDlg .key{font:700 clamp(22px,5vw,30px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;background:var(--soft);border:2px dashed var(--blue);border-radius:8px;padding:16px;text-align:center;margin:16px 0;user-select:all;overflow-wrap:anywhere}
+</style>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="kT">
+    <h2 id="kT">Save your recovery key</h2>
+    <p id="kLead"></p>
+    <div class="key" id="kVal"></div>
+    <p class="muted" style="font-size:14px">This is the only time it's shown. Keep it in a notes app, a photo or on paper. Using it to reset your password gives you a new one.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="kCopy">Copy key</button><button class="btn red" type="button" id="kOk">I've saved it</button></div>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-weight:600;z-index:60;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s"></div>
 
 <style>
@@ -368,19 +395,60 @@ function schematic(svg,prog){
 schematic($('#heroSchem'),null);
 
 /* ---------- toast ---------- */
+/* ---------- recovery keys: 16 chars from a 32-letter alphabet (80 bits), stored only as a PBKDF2 hash ---------- */
+const KA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newKey=()=>{const b=crypto.getRandomValues(new Uint8Array(16));let k='';b.forEach(x=>k+=KA[x%32]);return k.match(/.{4}/g).join('-')};
+const normKey=k=>k.toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function keyFields(key){const salt=crypto.getRandomValues(new Uint8Array(16));return{rsalt:b64(salt),rhash:await derive(normKey(key),salt,ITER),rdate:iso(today())}}
+function showKey(key,title,lead,then){
+  $('#kT').textContent=title;$('#kLead').textContent=lead;$('#kVal').textContent=key;$('#keyDlg').hidden=false;$('#kOk').focus();
+  $('#kCopy').onclick=async()=>{try{await navigator.clipboard.writeText(key);toast('Recovery key copied')}catch(e){toast('Copy was blocked. Write the key down instead.')}};
+  $('#kOk').onclick=()=>{$('#keyDlg').hidden=true;then&&then()};
+}
+
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2600)}
 
 /* ---------- auth UI ---------- */
 function authTab(which){
-  const sign=which==='sign';
-  $('#tLogin').setAttribute('aria-selected',!sign);$('#tSign').setAttribute('aria-selected',sign);
-  $('#fLogin').hidden=sign;$('#fSign').hidden=!sign;
-  (sign?$('#sName'):$('#lId')).focus({preventScroll:true});
+  const sign=which==='sign',reset=which==='reset';
+  $('#tLogin').setAttribute('aria-selected',!sign&&!reset);$('#tSign').setAttribute('aria-selected',sign);
+  $('#fLogin').hidden=sign||reset;$('#fSign').hidden=!sign;$('#fReset').hidden=!reset;
+  (reset?$('#rId'):sign?$('#sName'):$('#lId')).focus({preventScroll:true});
 }
 $('#tLogin').onclick=()=>authTab('login');$('#tSign').onclick=()=>authTab('sign');
 $$('[data-go=sign]').forEach(b=>b.onclick=()=>authTab('sign'));
+$$('[data-go=login]').forEach(b=>b.onclick=()=>authTab('login'));
 $$('[data-eye]').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.eye);const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'});
-$('#forgot').onclick=()=>{$('#forgotNote').hidden=!$('#forgotNote').hidden};
+$('#forgot').onclick=()=>{$('#rId').value=$('#lId').value;$('#rErr').textContent='';authTab('reset')};
+
+$('#fReset').onsubmit=async e=>{
+  e.preventDefault();$('#rErr').textContent='';
+  const id=$('#rId').value.trim(),key=normKey($('#rKey').value),pw=$('#rPw').value,pw2=$('#rPw2').value;
+  if(!id)return bad($('#rId'),'Enter your login ID or email.','#rErr');
+  if(key.length!==16)return bad($('#rKey'),'A recovery key has 16 letters and numbers, like K7QM-2XWD-9RFA-P3HT.','#rErr');
+  if(!crypto.subtle){$('#rErr').textContent='This browser can\'t check keys securely here. Open the site over https.';return}
+  const uid=findUser(id),U=users(),u=uid&&U[uid];
+  if(u&&!u.rhash){$('#rErr').textContent='This account has no recovery key, so its password can\'t be reset. Create a new account instead.';return}
+  const r=pwRules(pw,uid||id.toLowerCase());
+  if(!r.len||!r.let||!r.num)return bad($('#rPw'),'New password needs 8+ characters with a letter and a number.','#rErr');
+  if(!r.uid)return bad($('#rPw'),'New password must not contain your login ID.','#rErr');
+  if(pw!==pw2)return bad($('#rPw2'),'The two passwords don\'t match.','#rErr');
+  const lk='reset:'+id.toLowerCase(),F=store.get('gec.fails',{}),f=F[lk]||{n:0,until:0};
+  if(f.until>Date.now()){$('#rErr').textContent=`Too many wrong attempts. Try again in ${Math.ceil((f.until-Date.now())/1000)} seconds.`;return}
+  $('#rBtn').disabled=true;$('#rBtn').textContent='Checking…';
+  // hash even for unknown IDs so the response time doesn't reveal which IDs exist
+  const h=await derive(key,u?unb64(u.rsalt):new Uint8Array(16),ITER);
+  if(!(u&&same(h,u.rhash))){
+    $('#rBtn').disabled=false;$('#rBtn').textContent='Reset password';
+    f.n++;if(f.n>=5){f.until=Date.now()+60000;f.n=0}F[lk]=f;store.set('gec.fails',F);
+    return bad($('#rKey'),f.until>Date.now()?'Too many wrong attempts. Reset is paused for 60 seconds.':`Login ID or recovery key is wrong. ${5-f.n} ${5-f.n===1?'try':'tries'} left before a 60-second pause.`,'#rErr');
+  }
+  const salt=crypto.getRandomValues(new Uint8Array(16)),nk=newKey();
+  U[uid]={...u,salt:b64(salt),hash:await derive(pw,salt,ITER),iter:ITER,...await keyFields(nk)};
+  store.set('gec.users',U);delete F[lk];delete F[uid];store.set('gec.fails',F);
+  $('#rBtn').disabled=false;$('#rBtn').textContent='Reset password';$('#fReset').reset();
+  showKey(nk,'Password reset','Your old recovery key no longer works. Here is your new one:',()=>{startSession(uid,true);toast('Signed in with your new password')});
+};
 
 function liveRules(){
   const pw=$('#sPw').value,r=pwRules(pw,$('#sUser').value.trim());
@@ -409,11 +477,12 @@ $('#fSign').onsubmit=async e=>{
   $('#sBtn').disabled=true;$('#sBtn').textContent='Creating account…';
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const hash=await derive(pw,salt,ITER);
-  U[uid]={name,email:mail,salt:b64(salt),hash,iter:ITER,joined:iso(today())};
+  const rk=newKey();
+  U[uid]={name,email:mail,salt:b64(salt),hash,iter:ITER,joined:iso(today()),...await keyFields(rk)};
   store.set('gec.users',U);
   $('#sBtn').disabled=false;$('#sBtn').textContent='Create account';
   $('#fSign').reset();liveRules();
-  startSession(uid,true);toast('Account created. Welcome, '+name.split(' ')[0]+'!');
+  showKey(rk,'Save your recovery key','Your account is ready. If you ever forget your password, you\'ll need this key to reset it:',()=>{startSession(uid,true);toast('Account created. Welcome, '+name.split(' ')[0]+'!')});
 };
 
 $('#fLogin').onsubmit=async e=>{
@@ -491,6 +560,7 @@ function vDash(){
   </div>
   <div class="grid2">
     <section class="sec"><h2>${cur&&P.plan?`Up next, week ${cur.n} of your plan`:'Up next'}</h2>
+      ${U0().rhash?'':`<p class="empty" style="padding:14px;margin-bottom:14px">You don't have a recovery key, so a forgotten password can't be reset. <a href="#account">Create one in Account</a>.</p>`}
       ${P.plan?'':`<p class="muted">No plan yet, so these follow the highest-weightage subjects. <a href="#planner">Set up your planner</a> to fit your hours.</p>`}
       ${next.length?`<ul class="tl">${next.map(k=>topicRow(k)).join('')}</ul>`:`<div class="empty">Everything in your plan is done. Revise with the library, or add subjects in the planner.</div>`}
     </section>
@@ -625,6 +695,12 @@ function vAccount(){
      <label class="fld"><span>Confirm new password</span><input id="c2" type="password" autocomplete="new-password"></label>
      <button class="btn red" type="submit" id="cpb">Change password</button><p class="err" id="cpe" role="alert"></p></form>
    </section>
+   <section class="sec"><h2>Recovery key</h2>
+    <p class="muted">${u.rhash?`You created your current key on ${fmt(parseD(u.rdate))} ${parseD(u.rdate).getFullYear()}. Lost it? Make a new one here; the old key stops working.`:'You don\'t have a recovery key yet. Without one, a forgotten password can\'t be reset.'}</p>
+    <form id="rk" class="form2" novalidate>
+     <label class="fld"><span>Current password</span><input id="rk0" type="password" autocomplete="current-password"></label>
+     <button class="btn" type="submit" id="rkb">Create a new recovery key</button><p class="err" id="rke" role="alert"></p></form>
+   </section>
    <section class="sec"><h2>Your data</h2>
     <p class="muted">Your account and progress are saved in this browser. Copy your progress to keep a backup.</p>
     <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="cpy">Copy progress</button><button class="btn" type="button" id="out2">Sign out</button></p>
@@ -636,6 +712,10 @@ function vAccount(){
   $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({user:ME,progress:P},null,1));toast('Progress copied')}catch(e){toast('Copy was blocked by the browser')}};
   $('#delB').onclick=()=>{if($('#delId').value.trim().toLowerCase()!==ME){$('#dele').textContent='Type your login ID exactly to delete.';return}
     const U=users();delete U[ME];store.set('gec.users',U);store.del(pKey());signOut();toast('Account deleted')};
+  $('#rk').onsubmit=async e=>{e.preventDefault();$('#rke').textContent='';
+    const u=U0();if(!same(await derive($('#rk0').value,unb64(u.salt),u.iter),u.hash))return bad($('#rk0'),'Current password is wrong.','#rke');
+    const nk=newKey(),U=users();U[ME]={...U[ME],...await keyFields(nk)};store.set('gec.users',U);$('#rk').reset();
+    showKey(nk,'Your new recovery key','Your old key no longer works. Save this one:',()=>vAccount())};
   $('#cp').onsubmit=async e=>{e.preventDefault();$('#cpe').textContent='';
     const u=U0(),a=$('#c0').value,b=$('#c1').value,c=$('#c2').value;
     const h=await derive(a,unb64(u.salt),u.iter);
