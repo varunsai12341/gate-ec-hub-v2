@@ -1,7 +1,7 @@
 # GATE EC Hub (version 2)
 
-A redesigned, separate version of [GATE EC Hub](https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/)
-with user accounts. Students sign up, log in, tick off topics across all ten GATE EC subjects, open the resources
+A redesigned, game-style version of [GATE EC Hub](https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/)
+with user accounts, XP, levels, streaks and boss fights. Students sign up, log in, tick off topics across all ten GATE EC subjects, open the resources
 the TAs picked for each topic, and plan their weeks up to the exam.
 
 **Live site:** https://varunsai12341.github.io/gate-ec-hub-v2/
@@ -19,6 +19,22 @@ the TAs picked for each topic, and plan their weeks up to the exam.
 | Account | Change password, copy your progress as a backup, sign out, delete the account |
 
 Press `/` anywhere after signing in to search topics and resources.
+
+## The game layer
+
+Everything is worked out from the topics a person has ticked, so it needs no extra storage and stays in sync across devices.
+
+| Piece | Rule |
+| --- | --- |
+| XP | 100 XP per study hour of each cleared topic, plus 50 XP for every day with at least one cleared topic |
+| Levels | Level L starts at 75 x L x (L - 1) XP, so each level needs 150 x L more. All 400 topics is about level 26 |
+| Ranks | Wire (1), Resistor (3), Capacitor (5), Diode (8), Transistor (11), Op-amp (14), Flip-flop (17), ALU (20), Microprocessor (23), GATE Ready (26) |
+| Streak | Consecutive days with a cleared topic, counting today or yesterday |
+| Today's mission | The shortest of the next few unfinished topics in the plan; one topic a day keeps the streak |
+| Bosses | Each subject's HP is the share of its topics not yet cleared |
+| Badges | 16 badges for topic counts, streaks, a 5-topic day, cleared subjects, setting a plan, saving resources, and studying late or early |
+
+Colours: crimson `#ff1f3d`, cyan `#22d3e6`, chrome-silver gradient headings on black. Fonts: Chakra Petch and Barlow.
 
 ## How login works
 
